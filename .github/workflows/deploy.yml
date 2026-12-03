@@ -1,0 +1,73 @@
+name: deploy
+
+# Puts the development branch live at https://karkhana.fida.af on the fida.af cPanel account.
+# Needs the repository (or organization) secrets SSH_HOST, SSH_USER, SSH_PRIVATE_KEY; optional SSH_PORT, SSH_KNOWN_HOSTS.
+# The server-side steps are in deploy/release.sh. Everything lives in ~/karkhana; no other folder is touched.
+
+on:
+  push:
+    branches: [development]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-karkhana
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      D_HOST: ${{ secrets.SSH_HOST || secrets.CPANEL_SSH_HOST }}
+      D_USER: ${{ secrets.SSH_USER || secrets.CPANEL_SSH_USER }}
+      D_KEY: ${{ secrets.SSH_PRIVATE_KEY || secrets.CPANEL_SSH_KEY }}
+      D_PORT: ${{ secrets.SSH_PORT || secrets.CPANEL_SSH_PORT || '22' }}
+      D_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+      APP_PATH: karkhana
+      DOMAIN: karkhana.fida.af
+    steps:
+      - name: Check the deploy settings
+        id: check
+        run: |
+          s() { [ -n "$1" ] && echo set || echo missing; }
+          echo "SSH host: $(s "$D_HOST") · user: $(s "$D_USER") · key: $(s "$D_KEY") · known hosts: $(s "$D_KNOWN_HOSTS")"
+          if [ -n "$D_HOST" ] && [ -n "$D_USER" ] && [ -n "$D_KEY" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Not deployed: add SSH_HOST, SSH_USER and SSH_PRIVATE_KEY to this repository's secrets."; fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+
+      - uses: shivammathur/setup-php@v2
+        if: steps.check.outputs.ready == 'true'
+        with:
+          php-version: '8.3'
+          extensions: mbstring, bcmath, intl, pdo_mysql
+          coverage: none
+
+      - name: Build the release
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader --no-scripts
+          rm -f bootstrap/cache/*.php
+          tar -czf /tmp/release.tgz --exclude=./.git --exclude=./.github --exclude=./tests --exclude=./storage \
+              --exclude=./node_modules --exclude=./.env .
+          ls -lh /tmp/release.tgz
+
+      - name: Upload and release
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$D_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          if [ -n "$D_KNOWN_HOSTS" ]; then printf '%s\n' "$D_KNOWN_HOSTS" > ~/.ssh/known_hosts; HK="-o StrictHostKeyChecking=yes"
+          else HK="-o StrictHostKeyChecking=accept-new"; fi
+          SSH="ssh -i ~/.ssh/id_deploy -p $D_PORT $HK -o ServerAliveInterval=30"
+          $SSH "$D_USER@$D_HOST" "mkdir -p ~/$APP_PATH/.deploy"
+          scp -i ~/.ssh/id_deploy -P "$D_PORT" $HK /tmp/release.tgz deploy/release.sh "$D_USER@$D_HOST:$APP_PATH/.deploy/"
+          $SSH "$D_USER@$D_HOST" "APP_DIR=\$HOME/$APP_PATH DOMAIN=$DOMAIN bash ~/$APP_PATH/.deploy/release.sh"
+
+      - name: Is the site up?
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          sleep 5
+          for u in "https://$DOMAIN/up" "http://$DOMAIN/up"; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -k --max-time 20 "$u" || true); echo "$u → $code"
+          done
