@@ -13,8 +13,9 @@ HAS_UAPI=0; command -v uapi >/dev/null 2>&1 && HAS_UAPI=1
 
 # ---- PHP 8.3 or newer -------------------------------------------------------------------------------
 PHP_BIN=""
+# the newest version that has the modules the app needs (a bare new PHP may lack them)
 for v in 85 84 83; do
-    if [ -x "/opt/cpanel/ea-php$v/root/usr/bin/php" ]; then PHP_BIN="/opt/cpanel/ea-php$v/root/usr/bin/php"; PHP_VHOST="ea-php$v"; break; fi
+    if [ -x "/opt/cpanel/ea-php$v/root/usr/bin/php" ] && /opt/cpanel/ea-php$v/root/usr/bin/php -r 'foreach (["bcmath","mbstring","intl","pdo_mysql","iconv","fileinfo"] as $e) if (!extension_loaded($e)) exit(1);'; then PHP_BIN="/opt/cpanel/ea-php$v/root/usr/bin/php"; PHP_VHOST="ea-php$v"; break; fi
 done
 if [ -z "$PHP_BIN" ] && command -v php >/dev/null && php -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);'; then PHP_BIN="$(command -v php)"; PHP_VHOST=""; fi
 [ -n "$PHP_BIN" ] || { echo "::error::PHP 8.3 or newer is not installed on this server."; exit 1; }
