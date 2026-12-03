@@ -8,7 +8,6 @@ APP_DIR="${APP_DIR:-$HOME/karkhana}"
 DOMAIN="${DOMAIN:-karkhana.fida.af}"
 RELEASE="${APP_DIR}/.deploy/release.tgz"
 SUB="${DOMAIN%%.*}"; ROOT="${DOMAIN#*.}"
-ADMIN_NAME="${ADMIN_NAME:-MASTAAN}"; ADMIN_EMAIL="${ADMIN_EMAIL:-coderxboy@gmail.com}"
 HAS_UAPI=0; command -v uapi >/dev/null 2>&1 && HAS_UAPI=1
 
 # ---- PHP 8.3 or newer -------------------------------------------------------------------------------
@@ -76,18 +75,7 @@ fi
 
 if [ "$FIRST" = 1 ] || [ ! -f storage/app/.seeded ]; then
     "$PHP_BIN" artisan db:seed --force
-    # the seeded administrator has a password written in the repository: give it the owner's name and a new password
-    PASS="$("$PHP_BIN" -r 'echo bin2hex(random_bytes(8));')"
-    ADMIN_NAME="$ADMIN_NAME" ADMIN_EMAIL="$ADMIN_EMAIL" PASS="$PASS" "$PHP_BIN" artisan tinker --execute='
-        $u = App\Models\User::where("email", Database\Seeders\UserSeeder::EMAIL)->first();
-        if ($u && ! App\Models\User::where("email", getenv("ADMIN_EMAIL"))->exists()) {
-            $u->forceFill(["name" => getenv("ADMIN_NAME"), "email" => getenv("ADMIN_EMAIL"), "password" => getenv("PASS")])->save();
-            echo "admin-updated";
-        }' | grep -q admin-updated && {
-        umask 077
-        printf 'https://%s\nEmail: %s\nPassword: %s\nChange this password after signing in, then delete this file.\n' "$DOMAIN" "$ADMIN_EMAIL" "$PASS" > storage/app/admin-login.txt
-        echo "Administrator ${ADMIN_EMAIL} ready; the password is in ${APP_DIR}/storage/app/admin-login.txt (only the cPanel user can read it)."
-    }
+    echo "Administrator: the seeded default login (admin@gmail.com)."
     touch storage/app/.seeded
 else
     # later deploys: the starting records again (each seeder leaves existing rows alone), except the administrator
