@@ -206,6 +206,43 @@ class TradeTest extends TestCase
         $this->assertSame('10.0000', Stock::onHand($acid->id));
     }
 
+    public function test_the_grand_total_of_a_bill_is_what_the_customer_owes_after_it(): void
+    {
+        $customer = $this->account('customer', 'Shaheer', 'USD', ['phone' => '0790000000']);
+        $mango = $this->item('Mango KC9012');
+        $glucose = $this->item('Glucose APS');
+        $this->buy($mango, '50', '40');
+        $this->buy($glucose, '10', '200');
+        $cash = $this->cash('USD');
+        $sell = fn (array $lines, string $received = '0') => $this->post(route('sales.store'), [
+            'type' => 'invoice', 'date' => today_iso(), 'customer_id' => $customer->id, 'warehouse_id' => $this->warehouse->id,
+            'received' => $received, 'received_in_id' => $cash->id, 'lines' => $lines,
+        ])->assertRedirect();
+
+        // old balance 255 (owed from before)
+        $this->post(route('money.store', ['kind' => 'out']), ['date' => today_iso(), 'money_id' => $cash->id, 'other_id' => $customer->id, 'amount' => '255']);
+
+        // مجموع شد 1,215 · رسید 200 · باقی مانده 255 · مجموع کل 1,215 - 200 + 255 = 1,270
+        $sell([['item_id' => $mango->id, 'qty' => '15', 'price' => '65'], ['item_id' => $glucose->id, 'qty' => '1', 'price' => '240']], '200');
+        $sale = Sale::latest('id')->firstOrFail();
+        $this->assertSame('1215.00', Num::money($sale->total));
+        $this->assertSame('200.00', Num::money($sale->received));
+        $this->assertSame('255.00', Num::money($sale->previous_balance));
+        $this->assertSame('1270.00', Ledger::balance($customer->id));
+        $this->get(route('sales.print', ['id' => $sale->id]))->assertOk()
+            ->assertSeeInOrder(['1,215', 'مجموع شد', '200', 'رسید', '255', 'باقی مانده', '1,270', 'مجموع کل'], false);
+        // the sale page shows the same lines; the form knows each customer's old balance for the live grand total
+        $this->get(route('sales.show', ['id' => $sale->id]))->assertOk()->assertSeeInOrder(['رسید', '200.00', 'باقی مانده', '255.00', 'مجموع کل', '1,270.00'], false);
+        $this->get(route('sales.create', ['type' => 'invoice']))->assertOk()->assertSee('data-balance="1270.00"', false)->assertSee('data-bill-grand', false);
+
+        // the next bill starts from what is owed now: باقی مانده 1,270; paid in full on the spot: مجموع کل stays 1,270
+        $sell([['item_id' => $mango->id, 'qty' => '2', 'price' => '50']], '100');
+        $next = Sale::latest('id')->firstOrFail();
+        $this->assertSame('1270.00', Num::money($next->previous_balance));
+        $this->assertSame('1270.00', Ledger::balance($customer->id));
+        $this->get(route('sales.print', ['id' => $next->id]))->assertOk()->assertSeeInOrder(['100', 'مجموع شد', '100', 'رسید', '1,270', 'باقی مانده', '1,270', 'مجموع کل'], false);
+    }
+
     public function test_a_sale_like_the_clients_bill(): void
     {
         $customer = $this->account('customer', 'Shaheer', 'USD', ['phone' => '0790000000', 'address' => 'Takhar']);

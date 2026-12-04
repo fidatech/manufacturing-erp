@@ -32,7 +32,7 @@
                     <select class="form-select" id="f-customer" name="customer_id" {{ quick_add('accounts', __('New customer'), 'accounts.create', ['type' => 'customer']) }} required data-search data-party>
                         <option value="">{{ __('Choose…') }}</option>
                         @foreach ($customers as $customer)
-                            <option value="{{ $customer->id }}" data-cur="{{ $customer->currency->code }}" @selected((string) old('customer_id', $from?->customer_id ?? request('customer')) === (string) $customer->id)>{{ $customer->party_code ? $customer->party_code.' · ' : '' }}{{ $customer->name }}{{ $customer->company ? ' · '.$customer->company : '' }} ({{ $customer->currency->code }})</option>
+                            <option value="{{ $customer->id }}" data-cur="{{ $customer->currency->code }}" data-balance="{{ $balances[$customer->id] ?? '0.00' }}" @selected((string) old('customer_id', $from?->customer_id ?? request('customer')) === (string) $customer->id)>{{ $customer->party_code ? $customer->party_code.' · ' : '' }}{{ $customer->name }}{{ $customer->company ? ' · '.$customer->company : '' }} ({{ $customer->currency->code }})</option>
                         @endforeach
                     </select>
                     <div class="form-text">{{ __('Prices are in the currency of the customer\'s account.') }}</div>
@@ -88,7 +88,16 @@
                 <div class="col-12 col-md-5">
                     <div class="d-flex justify-content-between py-1"><span>{{ __('Total of items') }}</span><strong><span data-subtotal>0.00</span> <span data-party-cur></span></strong></div>
                     <div class="d-flex justify-content-between align-items-center py-1 gap-3"><label for="f-discount">{{ __('Discount') }}</label><input type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="form-control text-end w-50" id="f-discount" name="discount" value="{{ old('discount') }}" data-discount></div>
-                    <div class="d-flex justify-content-between py-1 fs-5"><span>{{ __('Total') }}</span><strong><span data-grand>0.00</span> <span data-party-cur></span></strong></div>
+                    <div class="d-flex justify-content-between py-1 fs-5"><span>{{ __('Total') }} <span class="small text-muted" dir="rtl">مجموع شد</span></span><strong><span data-grand>0.00</span> <span data-party-cur></span></strong></div>
+                    @if ($type === 'invoice')
+                        {{-- the bottom of the printed bill, worked out as you type --}}
+                        <div class="bill-sum" data-bill-sum>
+                            <div><span>{{ __('Received now') }} <span dir="rtl">رسید</span></span><span><span data-bill-paid>0.00</span> <span data-party-cur></span></span></div>
+                            <div><span>{{ __('Old balance') }} <span dir="rtl">باقی مانده</span></span><span><span data-bill-old>0.00</span> <span data-party-cur></span></span></div>
+                            <div class="bill-grand"><span>{{ __('Grand total') }} <span dir="rtl">مجموع کل</span></span><span><span data-bill-grand>0.00</span> <span data-party-cur></span></span></div>
+                            <div class="form-text">{{ __('Grand total = total − received + old balance: what the customer owes after this bill.') }}</div>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

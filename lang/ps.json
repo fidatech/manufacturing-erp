@@ -1216,5 +1216,9 @@
     "A photo or scan of the paper receipt (TT slip, bank paper, bill): picture or PDF, up to 10 MB. On a phone you can take the photo directly.": "د کاغذي رسید انځور یا سکن (TT رسید، د بانک پاڼه، بل): انځور یا PDF تر ۱۰ میګابایټه. په موبایل کې مستقیم انځور اخیستلی شئ.",
     "This file is bigger than :size MB. Take a photo instead, or make the PDF smaller.": "دا فایل له :size میګابایټه لوی دی. پر ځای یې انځور واخلئ، یا PDF کوچنی کړئ.",
     "A photo or scan of the paper receipt (TT slip, bank paper, bill), or a PDF. On a phone you can take the photo directly; a big photo is made smaller before it is sent.": "د کاغذي رسید انځور یا سکن (TT رسید، د بانک پاڼه، بل) یا PDF. په موبایل کې مستقیم انځور اخیستلی شئ؛ لوی انځور د لېږلو مخکې کوچنی کېږي.",
-    "Document": "سند"
+    "Document": "سند",
+    "Received now": "اوس ترلاسه شوي",
+    "Old balance": "پخوانی بیلانس",
+    "Grand total": "ټوله مجموعه",
+    "Grand total = total − received + old balance: what the customer owes after this bill.": "ټوله مجموعه = د بل مجموعه − رسید + پخوانی بیلانس: هغه چې پیرودونکی له دې بل وروسته پوروړی دی."
 }

@@ -735,7 +735,16 @@ set('[data-subtotal]', subtotal);
 set('[data-grand]', subtotal - discount);
 var paid = num(($('input[data-paid]', form) || {}).value);
 set('[data-remaining]', subtotal - discount - paid);
+var party = $('select[data-party]', form);
+var chosen = party && party.value ? party.options[party.selectedIndex] : null;
+var old = chosen ? num(chosen.getAttribute('data-balance')) : 0;
+set('[data-bill-paid]', paid);
+set('[data-bill-old]', old);
+set('[data-bill-grand]', subtotal - discount - paid + old);
 }
+document.addEventListener('change', function (e) {
+if (e.target.matches && e.target.matches('select[data-party]')) recalc(e.target.closest('form'));
+});
 document.addEventListener('input', function (e) { recalc(e.target.closest('form')); });
 document.addEventListener('change', function (e) {
 var select = e.target;

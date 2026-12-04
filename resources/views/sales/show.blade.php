@@ -70,8 +70,13 @@
                 @endunless
                 <div class="d-flex justify-content-between py-1 fs-5"><span>{{ __('Total') }}</span><strong>{{ money($sale->total, $sale->currency->code) }}</strong></div>
                 @if ($sale->type === 'invoice')
-                    <div class="d-flex justify-content-between py-1"><span>{{ __('Received') }}{{ $sale->receivedIn ? ' · '.$sale->receivedIn->name : '' }}</span><strong>{{ money($sale->received, $sale->currency->code) }}</strong></div>
-                    <div class="d-flex justify-content-between py-1 text-muted"><span>{{ __('Customer\'s balance today') }}</span><span>{{ $sale->customer->balanceHtml($balance) }}</span></div>
+                    {{-- the same lines as the bottom of the printed bill --}}
+                    <div class="bill-sum">
+                        <div><span>{{ __('Received now') }} <span dir="rtl">رسید</span>{{ $sale->receivedIn ? ' · '.$sale->receivedIn->name : '' }}</span><span>{{ money($sale->received, $sale->currency->code) }}</span></div>
+                        <div><span>{{ __('Old balance') }} <span dir="rtl">باقی مانده</span></span><span>{{ money($sale->previous_balance, $sale->currency->code) }}</span></div>
+                        <div class="bill-grand"><span>{{ __('Grand total') }} <span dir="rtl">مجموع کل</span></span><span>{{ money(\App\Support\Num::add(\App\Support\Num::sub($sale->total, $sale->received), $sale->previous_balance), $sale->currency->code) }}</span></div>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 text-muted small"><span>{{ __('Customer\'s balance today') }}</span><span>{{ $sale->customer->balanceHtml($balance) }}</span></div>
                 @endif
             </div>
         </div>
