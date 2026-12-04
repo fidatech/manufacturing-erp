@@ -130,6 +130,8 @@ if [ -n "$CLIENT" ]; then
     else
         echo "::warning::The data of ${CLIENT} is not loaded yet: copy ${CLIENT}.php (and its logo) into ${APP_DIR}/${DATA_DIR}/ and deploy again."
     fi
+    # the client's bill logo, QR code and contact details (resources/clients/<client>/); nothing happens when unchanged
+    "$PHP_BIN" artisan app:client-branding "$CLIENT"
 fi
 
 [ -e public/storage ] || "$PHP_BIN" artisan storage:link >/dev/null 2>&1 || true

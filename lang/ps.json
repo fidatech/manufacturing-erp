@@ -1179,5 +1179,12 @@
     ":count expense|:count expenses": ":count لګښت|:count لګښتونه",
     "By category (:base)": "د ډلې له مخې (:base)",
     "No expenses in these days.": "په دې ورځو کې لګښت نشته.",
-    "Amount (:base)": "اندازه (:base)"
+    "Amount (:base)": "اندازه (:base)",
+    "Second email": "دوهم بریښنالیک",
+    "Logo for sales bills (black and white)": "د پلور بل لوګو (تور او سپین)",
+    "Printed across the top of every sales bill. Without it the logo for papers is printed.": "د هر پلور بل په سر کې چاپېږي. که نه وي، د پاڼو لوګو چاپېږي.",
+    "QR code for sales bills": "د پلور بل لپاره QR کوډ",
+    "A picture of a QR code (for example your WhatsApp link), printed beside the phone and email on sales bills.": "د QR کوډ انځور (لکه ستاسو د واټساپ لینک)، چې د پلور بل کې د تلیفون او بریښنالیک تر څنګ چاپېږي.",
+    "Remove the logo for sales bills": "د پلور بل لوګو لرې کول",
+    "Remove the QR code": "QR کوډ لرې کول"
 }

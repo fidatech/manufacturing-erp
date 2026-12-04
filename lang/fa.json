@@ -1179,5 +1179,12 @@
     ":count expense|:count expenses": ":count مصرف|:count مصرف",
     "By category (:base)": "به تفکیک دسته (:base)",
     "No expenses in these days.": "در این روزها مصرفی نیست.",
-    "Amount (:base)": "مبلغ (:base)"
+    "Amount (:base)": "مبلغ (:base)",
+    "Second email": "ایمیل دوم",
+    "Logo for sales bills (black and white)": "لوگوی بل فروش (سیاه و سفید)",
+    "Printed across the top of every sales bill. Without it the logo for papers is printed.": "در بالای هر بل فروش چاپ می‌شود. بدون آن، لوگوی اسناد چاپ می‌شود.",
+    "QR code for sales bills": "کد QR برای بل فروش",
+    "A picture of a QR code (for example your WhatsApp link), printed beside the phone and email on sales bills.": "عکس یک کد QR (مثلاً لینک واتساپ شما) که در کنار تلفن و ایمیل روی بل فروش چاپ می‌شود.",
+    "Remove the logo for sales bills": "برداشتن لوگوی بل فروش",
+    "Remove the QR code": "برداشتن کد QR"
 }

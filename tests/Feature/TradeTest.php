@@ -237,7 +237,12 @@ class TradeTest extends TestCase
         $this->assertBooksBalance();
 
         $this->get(route('sales.show', ['id' => $sale->id]))->assertOk()->assertSee('Mango KC9012');
-        $this->get(route('sales.print', ['id' => $sale->id]))->assertOk()->assertSee('975.00')->assertSee('255.00')->assertSee('1,230.00')->assertSee('Takhar');
+        // the printed bill is laid out like the client's own paper bill: 15 numbered lines, Dari labels, totals
+        $this->get(route('sales.print', ['id' => $sale->id]))->assertOk()
+            ->assertSeeInOrder(['27/10/2026', 'تاریخ:', $sale->number, 'بل نمبر:', 'شماره تماس گیرنده:', '0790000000', 'اسم مشتری:', 'Shaheer', 'ادرس گیرنده:', 'Takhar'])
+            ->assertSeeInOrder(['جمله شد', 'قیمت', 'تعداد', 'واحد', 'تفصیلات', 'شماره'])
+            ->assertSeeInOrder(['975', '65', '15', 'Mango KC9012', '>1<'], false)
+            ->assertSeeInOrder(['>15<', '975', 'مجموع شد', 'امضا / مهر', 'رسید', '255', 'باقی مانده', '1,230', 'مجموع کل', 'شماره ترانسپورت:'], false);
         $this->get(route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']))->assertOk()->assertSee('Delivery Note')->assertDontSee('975.00');
 
         // delivery tracking

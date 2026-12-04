@@ -131,10 +131,23 @@ class SaleController extends Controller
 
         $sale = $this->find($request);
 
+        $delivery = $request->query('paper') === 'delivery';
+        $title = self::singular($sale->type).' '.$sale->number;
+
+        // a sales bill prints like the client's own paper bill; quotations, orders, returns and delivery notes keep the plain paper
+        if ($sale->type === 'invoice' && ! $delivery) {
+            return view('sales.invoice', [
+                'sale' => $sale,
+                'title' => $title,
+                'logo' => \App\Http\Controllers\Setup\CompanyController::invoiceLogoDataUri(),
+                'qr' => \App\Http\Controllers\Setup\CompanyController::invoiceQrDataUri(),
+            ]);
+        }
+
         return view('sales.print', [
             'sale' => $sale,
-            'delivery' => $request->query('paper') === 'delivery',
-            'title' => self::singular($sale->type).' '.$sale->number,
+            'delivery' => $delivery,
+            'title' => $title,
             'logo' => \App\Http\Controllers\Setup\CompanyController::logoDataUri(),
         ]);
     }

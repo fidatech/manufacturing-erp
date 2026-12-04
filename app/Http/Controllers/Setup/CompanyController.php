@@ -20,6 +20,7 @@ class CompanyController extends Controller
         'company_name_local' => 'Company name (Dari / Pashto)',
         'company_phone' => 'Phone',
         'company_email' => 'Email',
+        'company_email_2' => 'Second email',
         'company_address' => 'Address',
         'company_address_local' => 'Address (Dari / Pashto)',
         'invoice_note' => 'Note printed at the bottom of every bill',
@@ -29,7 +30,8 @@ class CompanyController extends Controller
     {
         Gate::authorize('setup.view');
 
-        return view('setup.company', ['fields' => self::FIELDS, 'hasLogo' => (bool) self::logoPath(), 'hasPrintLogo' => (bool) self::logoPath(self::PRINT_LOGO)]);
+        return view('setup.company', ['fields' => self::FIELDS, 'hasLogo' => (bool) self::logoPath(), 'hasPrintLogo' => (bool) self::logoPath(self::PRINT_LOGO),
+            'hasInvoiceLogo' => (bool) self::logoPath(self::INVOICE_LOGO), 'hasInvoiceQr' => (bool) self::logoPath(self::INVOICE_QR)]);
     }
 
     public function update(Request $request): RedirectResponse
@@ -43,6 +45,12 @@ class CompanyController extends Controller
             // a black and white logo for printed papers (receipts, bills, statements, reports)
             'print_logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:300'],
             'remove_print_logo' => ['nullable'],
+            // the black and white logo printed at the top of sales bills
+            'invoice_logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:300'],
+            'remove_invoice_logo' => ['nullable'],
+            // a QR code picture printed beside the contact details on sales bills (e.g. a WhatsApp link)
+            'invoice_qr' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:300'],
+            'remove_invoice_qr' => ['nullable'],
             'app_font' => ['nullable', Rule::in(array_keys(config('fonts')))],
         ]);
 
@@ -54,13 +62,15 @@ class CompanyController extends Controller
 
         $this->keepLogo($request, 'logo', 'remove_logo', self::LOGO);
         $this->keepLogo($request, 'print_logo', 'remove_print_logo', self::PRINT_LOGO);
+        $this->keepLogo($request, 'invoice_logo', 'remove_invoice_logo', self::INVOICE_LOGO);
+        $this->keepLogo($request, 'invoice_qr', 'remove_invoice_qr', self::INVOICE_QR);
         app()->forgetInstance('erp.settings');
         audit('updated', null, 'Company settings');
 
         return back()->with('success', __('Saved.'));
     }
 
-    /** Replace or remove one of the two logos. */
+    /** Replace or remove one of the logos. */
     private function keepLogo(Request $request, string $field, string $remove, string $key): void
     {
         if ($request->boolean($remove) || $request->hasFile($field)) {
@@ -74,10 +84,15 @@ class CompanyController extends Controller
         }
     }
 
-    /** A logo file (?print=1 for the black and white one). Browsers keep it for a day. */
+    /** A logo file (?print=1 for the black and white one, ?kind=invoice or ?kind=qr for the sales bill pictures). Browsers keep it for a day. */
     public function logo(Request $request): Response
     {
-        $path = $request->boolean('print') ? self::logoPath(self::PRINT_LOGO) : self::logoPath();
+        $path = match (true) {
+            $request->query('kind') === 'invoice' => self::logoPath(self::INVOICE_LOGO),
+            $request->query('kind') === 'qr' => self::logoPath(self::INVOICE_QR),
+            $request->boolean('print') => self::logoPath(self::PRINT_LOGO),
+            default => self::logoPath(),
+        };
         abort_unless($path, 404);
 
         return response(Storage::disk('local')->get($path), 200, [
@@ -89,6 +104,10 @@ class CompanyController extends Controller
     public const LOGO = 'company_logo';
 
     public const PRINT_LOGO = 'company_logo_print';
+
+    public const INVOICE_LOGO = 'company_logo_invoice';
+
+    public const INVOICE_QR = 'company_invoice_qr';
 
     public static function logoPath(string $key = self::LOGO): ?string
     {
@@ -126,6 +145,31 @@ class CompanyController extends Controller
     {
         $path = self::printLogoPath();
 
+        return $path ? 'data:'.(Storage::disk('local')->mimeType($path) ?: 'image/png').';base64,'.base64_encode(Storage::disk('local')->get($path)) : null;
+    }
+
+    /** Address of a sales bill picture (invoice or qr) for the settings page. */
+    public static function pictureUrl(string $kind): ?string
+    {
+        $path = self::logoPath($kind === 'qr' ? self::INVOICE_QR : self::INVOICE_LOGO);
+
+        return $path ? route('company.logo', ['kind' => $kind]).'&v='.substr(md5($path), 0, 8) : null;
+    }
+
+    /** The logo of sales bills inside the page: the invoice logo, otherwise the paper logo. */
+    public static function invoiceLogoDataUri(): ?string
+    {
+        return self::dataUri(self::logoPath(self::INVOICE_LOGO) ?? self::printLogoPath());
+    }
+
+    /** The QR code of sales bills inside the page, or null. */
+    public static function invoiceQrDataUri(): ?string
+    {
+        return self::dataUri(self::logoPath(self::INVOICE_QR));
+    }
+
+    private static function dataUri(?string $path): ?string
+    {
         return $path ? 'data:'.(Storage::disk('local')->mimeType($path) ?: 'image/png').';base64,'.base64_encode(Storage::disk('local')->get($path)) : null;
     }
 }

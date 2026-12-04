@@ -421,6 +421,49 @@ class ModulesTest extends TestCase
         $this->get(route('company.logo'))->assertNotFound();
     }
 
+    public function test_sales_bills_have_their_own_logo_and_qr_code(): void
+    {
+        Storage::fake('local');
+
+        $this->put(route('company.update'), ['company_name' => 'Kanozay Foods', 'company_email' => 'info@example.com', 'company_email_2' => 'second@example.com',
+            'print_logo' => UploadedFile::fake()->image('bw.png', 90, 40)])->assertRedirect();
+        $paper = \App\Http\Controllers\Setup\CompanyController::invoiceLogoDataUri();
+        $this->assertNotNull($paper);                                                     // without its own logo a bill prints the paper logo
+        $this->assertNull(\App\Http\Controllers\Setup\CompanyController::invoiceQrDataUri());
+
+        $this->put(route('company.update'), ['company_name' => 'Kanozay Foods', 'company_email' => 'info@example.com', 'company_email_2' => 'second@example.com',
+            'invoice_logo' => UploadedFile::fake()->image('invoice.png', 300, 60), 'invoice_qr' => UploadedFile::fake()->image('qr.png', 60, 60)])->assertRedirect();
+        $this->assertNotSame($paper, \App\Http\Controllers\Setup\CompanyController::invoiceLogoDataUri());
+        $this->assertNotNull(\App\Http\Controllers\Setup\CompanyController::invoiceQrDataUri());
+        $this->get(route('company.logo', ['kind' => 'invoice']))->assertOk();
+        $this->get(route('company.logo', ['kind' => 'qr']))->assertOk();
+        $this->get(route('company.edit'))->assertOk()->assertSee('Logo for sales bills (black and white)')->assertSee('second@example.com');
+
+        // a new picture replaces the old one
+        $this->put(route('company.update'), ['company_name' => 'Kanozay Foods', 'invoice_logo' => UploadedFile::fake()->image('new.png', 200, 50)])->assertRedirect();
+        $this->assertCount(3, Storage::disk('local')->allFiles('company'));                // paper logo, new invoice logo, QR
+
+        $this->put(route('company.update'), ['company_name' => 'Kanozay Foods', 'remove_invoice_logo' => '1', 'remove_invoice_qr' => '1'])->assertRedirect();
+        $this->get(route('company.logo', ['kind' => 'invoice']))->assertNotFound();
+        $this->get(route('company.logo', ['kind' => 'qr']))->assertNotFound();
+    }
+
+    public function test_a_clients_branding_is_applied_once_and_keeps_changes_made_in_settings(): void
+    {
+        Storage::fake('local');
+        \App\Models\Setting::updateOrCreate(['key' => 'company_phone'], ['value' => '0700 own number']);
+
+        $this->artisan('app:client-branding', ['client' => 'kanozay'])->expectsOutputToContain('Applied')->assertSuccessful();
+        $this->assertSame('company/kanozay-invoice-logo.png', setting('company_logo_invoice'));
+        $this->assertSame('company/kanozay-invoice-qr.png', setting('company_invoice_qr'));
+        Storage::disk('local')->assertExists(['company/kanozay-invoice-logo.png', 'company/kanozay-invoice-qr.png']);
+        $this->assertSame('0700 own number', setting('company_phone'));                    // a filled-in setting is kept
+        $this->assertSame('Info@kanozay.com', setting('company_email'));                   // an empty one is filled in
+
+        $this->artisan('app:client-branding', ['client' => 'kanozay'])->expectsOutputToContain('up to date')->assertSuccessful();
+        $this->artisan('app:client-branding', ['client' => 'karkhana'])->expectsOutputToContain('No branding')->assertSuccessful();
+    }
+
     public function test_the_laboratory_menu_marks_the_page_that_is_open(): void
     {
         $this->admin();

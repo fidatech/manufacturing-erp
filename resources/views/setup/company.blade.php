@@ -45,6 +45,40 @@
                 @enderror
                 <div class="form-text">{{ __('Printed on receipts, bills, statements and reports instead of the colour logo. Without it the colour logo is printed.') }}</div>
             </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="f-invoice-logo">{{ __('Logo for sales bills (black and white)') }}</label>
+                <input type="file" class="form-control @error('invoice_logo') is-invalid @enderror" id="f-invoice-logo" name="invoice_logo" accept="image/png,image/jpeg,image/webp">
+                @error('invoice_logo')
+                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                @enderror
+                <div class="form-text">{{ __('Printed across the top of every sales bill. Without it the logo for papers is printed.') }}</div>
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="f-invoice-qr">{{ __('QR code for sales bills') }}</label>
+                <input type="file" class="form-control @error('invoice_qr') is-invalid @enderror" id="f-invoice-qr" name="invoice_qr" accept="image/png,image/jpeg,image/webp">
+                @error('invoice_qr')
+                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                @enderror
+                <div class="form-text">{{ __('A picture of a QR code (for example your WhatsApp link), printed beside the phone and email on sales bills.') }}</div>
+            </div>
+            @if ($hasInvoiceLogo)
+                <div class="col-12 col-md-6">
+                    <img src="{{ \App\Http\Controllers\Setup\CompanyController::pictureUrl('invoice') }}" alt="{{ __('Logo for sales bills (black and white)') }}" class="erp-logo-preview">
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" id="f-remove-invoice-logo" name="remove_invoice_logo" value="1">
+                        <label class="form-check-label" for="f-remove-invoice-logo">{{ __('Remove the logo for sales bills') }}</label>
+                    </div>
+                </div>
+            @endif
+            @if ($hasInvoiceQr)
+                <div class="col-12 col-md-6">
+                    <img src="{{ \App\Http\Controllers\Setup\CompanyController::pictureUrl('qr') }}" alt="{{ __('QR code for sales bills') }}" class="erp-logo-preview">
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" id="f-remove-invoice-qr" name="remove_invoice_qr" value="1">
+                        <label class="form-check-label" for="f-remove-invoice-qr">{{ __('Remove the QR code') }}</label>
+                    </div>
+                </div>
+            @endif
             @if ($hasPrintLogo)
                 <div class="col-12 col-md-6">
                     <img src="{{ \App\Http\Controllers\Setup\CompanyController::printLogoUrl() }}" alt="{{ __('Black and white logo for papers') }}" class="erp-logo-preview">
