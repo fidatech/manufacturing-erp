@@ -206,6 +206,21 @@ class ClientChangesTest extends TestCase
         $this->assertSame(1, \App\Models\JournalEntry::where('type', 'profit')->count());
         $this->get(route('money.profit'))->assertOk()->assertSee('Monthly profit')->assertSee($entry->number);
 
+        // months that were missed are caught up, each once, oldest first; until shares are set nothing is posted
+        $this->travelTo(\Carbon\Carbon::parse('2027-01-02 01:00', 'Asia/Kabul'));
+        $a->update(['meta' => ['share_percent' => '0']]);
+        $b->update(['meta' => ['share_percent' => '0']]);
+        $this->artisan('profit:distribute')->assertSuccessful()->expectsOutputToContain('share (%)');
+        $this->assertSame(1, \App\Models\JournalEntry::where('type', 'profit')->count());
+        $a->update(['meta' => ['share_percent' => '50']]);
+        $b->update(['meta' => ['share_percent' => '50']]);
+        $this->artisan('profit:distribute')->assertSuccessful()->expectsOutputToContain('The profit of 2026-11');
+        $this->assertSame(['PROFIT-2026-10', 'PROFIT-2026-11'], \App\Models\JournalEntry::where('type', 'profit')->orderBy('id')->pluck('reference')->all());
+        $this->assertSame('-730.00', \App\Services\Ledger::balance($a->id));   // 480 + half of November's 500
+        $this->artisan('profit:distribute')->assertSuccessful();
+        $this->assertSame(2, \App\Models\JournalEntry::where('type', 'profit')->count());
+        $this->travelTo(\Carbon\Carbon::parse('2026-11-01 01:00', 'Asia/Kabul'));
+
         // the month that is still running cannot be shared; a month with a loss shares nothing
         $this->post(route('money.profit.month'), ['month' => '2026-11'])->assertSessionHasErrors('month');
         $this->artisan('profit:distribute', ['--month' => '2026-09'])->assertSuccessful()->expectsOutputToContain('Nothing to share');
@@ -213,7 +228,7 @@ class ClientChangesTest extends TestCase
         // the scheduler runs it on the 1st of the month
         $event = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->first(fn ($e) => str_contains($e->command ?? '', 'profit:distribute'));
         $this->assertNotNull($event);
-        $this->assertSame('0 1 1 * *', $event->expression);
+        $this->assertSame('0 1 * * *', $event->expression);
     }
 
     public function test_enterprise_transactions_report_by_module(): void
