@@ -106,7 +106,7 @@ class LabTestController extends Controller
                 'production_batch_id' => $batch?->id,
                 'results' => $results,
                 'status' => $passed ? 'passed' : 'failed',
-                'tested_by' => $request->user()->name,
+                'tested_by' => $request->user()->signature(),
                 'notes' => $data['notes'] ?? null,
                 'created_by' => $request->user()->id,
             ]);

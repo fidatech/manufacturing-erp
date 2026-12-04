@@ -43,4 +43,12 @@ class User extends Authenticatable
             'is_active' => 'boolean',
         ];
     }
+
+    /** The name with the job the person does here, for papers they sign: "Hameed · Lab Manager". */
+    public function signature(): string
+    {
+        $role = $this->getRoleNames()->first();
+
+        return $role && $role !== $this->name ? $this->name.' · '.__($role) : $this->name;
+    }
 }

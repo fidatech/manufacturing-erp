@@ -1206,5 +1206,9 @@
     "Everything is in stock": "همه مواد موجود است",
     "Buy or transfer the short materials first": "اول مواد کم را خریداری یا انتقال دهید",
     "Total cost of what is short (:base)": "مجموع قیمت مواد کم (:base)",
-    "Needed = per one × how many to make. In stock is the stock of :warehouse on :date. Costs are at average cost in :base.": "لازم = برای یک واحد × مقدار تولید. موجودی، موجودی :warehouse در تاریخ :date است. قیمت‌ها به قیمت اوسط به :base است."
+    "Needed = per one × how many to make. In stock is the stock of :warehouse on :date. Costs are at average cost in :base.": "لازم = برای یک واحد × مقدار تولید. موجودی، موجودی :warehouse در تاریخ :date است. قیمت‌ها به قیمت اوسط به :base است.",
+    "Lab Manager": "مدیر لابراتوار",
+    "The person signed in. Each tester signs in with their own account.": "شخصی که وارد سیستم شده است. هر آزمایش‌کننده با حساب خود وارد می‌شود.",
+    "Administrator": "مدیر سیستم",
+    "Laboratory Officer": "کارمند لابراتوار"
 }

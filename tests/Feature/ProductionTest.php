@@ -189,8 +189,8 @@ class ProductionTest extends TestCase
         $this->assertSame('failed', $batch->fresh()->qc_status);
         $this->get(route('production.index', ['qc' => 'failed']))->assertOk()->assertSee($batch->batch_no);
         // the tester is the person signed in, whatever is sent
-        $this->assertSame(auth()->user()->name, \App\Models\LabTest::latest('id')->value('tested_by'));
-        $this->get(route('lab.create', ['batch' => $batch->id]))->assertSee('value="'.e(auth()->user()->name).'" readonly', false);
+        $this->assertSame(auth()->user()->signature(), \App\Models\LabTest::latest('id')->value('tested_by'));
+        $this->get(route('lab.create', ['batch' => $batch->id]))->assertSee('value="'.e(auth()->user()->signature()).'" readonly', false);
         $this->get(route('dashboard'))->assertOk()->assertSee('Batches for the laboratory');
 
         // tested again after correction: passed
@@ -214,6 +214,17 @@ class ProductionTest extends TestCase
         ]])->assertRedirect();
         $this->assertSame('raw', LabTest::orderByDesc('id')->first()->subject);
         $this->get(route('lab.index', ['status' => 'passed']))->assertOk()->assertSee('CA-25');
+
+        // a lab manager signed in with an own account: the form and the saved test show that name and role
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+        $manager = \App\Models\User::create(['name' => 'Hameed', 'email' => 'lab@example.com', 'password' => 'a-long-password', 'is_active' => true]);
+        $manager->assignRole('Lab Manager');
+        $this->actingAs($manager);
+        $this->get(route('lab.create', ['subject' => 'product']))->assertOk()->assertSee('Hameed · Lab Manager');
+        $this->post(route('lab.store'), ['subject' => 'product', 'date' => '2026-04-11', 'production_batch_id' => $batch->id, 'lines' => [
+            ['parameter' => 'Brix', 'standard' => '60-62', 'result' => '61', 'ok' => '1'],
+        ]])->assertRedirect();
+        $this->assertSame('Hameed · Lab Manager', \App\Models\LabTest::latest('id')->value('tested_by'));
     }
 
     public function test_production_and_lab_need_their_own_permissions(): void

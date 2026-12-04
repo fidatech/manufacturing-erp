@@ -1206,5 +1206,9 @@
     "Everything is in stock": "ټول توکي شته",
     "Buy or transfer the short materials first": "لومړی کم توکي واخلئ یا یې انتقال کړئ",
     "Total cost of what is short (:base)": "د کمو توکو ټوله بیه (:base)",
-    "Needed = per one × how many to make. In stock is the stock of :warehouse on :date. Costs are at average cost in :base.": "اړین = د یوه لپاره × د تولید شمېر. موجودي د :warehouse موجودي ده په :date. بیې په :base کې منځنۍ بیې دي."
+    "Needed = per one × how many to make. In stock is the stock of :warehouse on :date. Costs are at average cost in :base.": "اړین = د یوه لپاره × د تولید شمېر. موجودي د :warehouse موجودي ده په :date. بیې په :base کې منځنۍ بیې دي.",
+    "Lab Manager": "د لابراتوار مدیر",
+    "The person signed in. Each tester signs in with their own account.": "هغه کس چې ننوتی دی. هر ازمایښونکی په خپل حساب ننوځي.",
+    "Administrator": "د سیسټم مدیر",
+    "Laboratory Officer": "د لابراتوار کارکوونکی"
 }

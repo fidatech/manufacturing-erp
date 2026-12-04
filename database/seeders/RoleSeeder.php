@@ -22,6 +22,7 @@ class RoleSeeder extends Seeder
         'Storekeeper' => ['manage' => ['inventory'], 'view' => ['items', 'purchases', 'sales', 'production']],
         'Production Supervisor' => ['manage' => ['production'], 'view' => ['inventory', 'items', 'lab']],
         'Laboratory Officer' => ['manage' => ['lab'], 'view' => ['production', 'inventory', 'items']],
+        'Lab Manager' => ['manage' => ['lab'], 'view' => ['production', 'inventory', 'items', 'purchases', 'reports', 'documents']],
         'HR Officer' => ['manage' => ['hr'], 'view' => ['documents']],
         'Viewer' => ['manage' => [], 'view' => ['accounts', 'money', 'journal', 'assets', 'purchases', 'sales', 'inventory', 'items', 'production', 'lab', 'hr', 'reports', 'documents']],
     ];
