@@ -29,7 +29,7 @@ class AccountController extends CrudController
 
     protected string $singular = 'Account';
 
-    protected array $search = ['name', 'code', 'phone', 'company'];
+    protected array $search = ['name', 'code', 'party_code', 'phone', 'company'];
 
     protected array $with = ['currency', 'type'];
 
@@ -126,6 +126,10 @@ class AccountController extends CrudController
         $withOpening = ! in_array($type->nature, ['income', 'expense'], true);
 
         $fields = [['name' => 'name', 'label' => $nameLabel, 'rules' => ['required', 'string', 'max:255'], 'col' => $record ? 6 : 12]];
+        if (isset(\App\Support\PartyCodes::PREFIXES[$type->key])) {
+            $fields[] = ['name' => 'party_code', 'label' => 'Customer code', 'rules' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9\/_.-]+$/'],
+                'help' => __('Leave it empty and the system gives the next code, e.g. :code.', ['code' => $record?->party_code ? \App\Support\PartyCodes::PREFIXES[$type->key].'001' : \App\Support\PartyCodes::next(\App\Support\PartyCodes::PREFIXES[$type->key])])];
+        }
         if ($record) {
             $fields[] = ['name' => 'currency_id', 'label' => 'Currency of this account', 'type' => 'select', 'readonly' => $used, 'options' => $currencies,
                 'rules' => ['required', 'exists:currencies,id'],
@@ -258,7 +262,8 @@ class AccountController extends CrudController
     protected function columns(): array
     {
         $type = $this->type();
-        $columns = [
+        $columns = isset(\App\Support\PartyCodes::PREFIXES[$type->key]) ? ['Customer code' => fn (Account $a) => $a->party_code] : [];
+        $columns += [
             'Code' => fn (Account $a) => $a->code,
             'Name' => fn (Account $a) => $a->name.($a->company ? ' · '.$a->company : ''),
             'Currency' => fn (Account $a) => $a->currency->code,
@@ -299,11 +304,33 @@ class AccountController extends CrudController
             $data['account_type_id'] = $this->type()->id;
         }
 
+        if (array_key_exists('party_code', $data)) {
+            $data['party_code'] = \App\Support\PartyCodes::clean($data['party_code']);
+            // several currencies ticked at once are one customer: they all get the code given to the first
+            if ($data['party_code'] === null && ! $record && ($first = $this->saved[0] ?? null)) {
+                $data['party_code'] = $first->party_code;
+            }
+            $check = $record ? (clone $record)->fill(['name' => $data['name'] ?? $record->name]) : new Account(['name' => $data['name'] ?? '', 'account_type_id' => $this->type()->id]);
+            if ($data['party_code'] !== null && \App\Support\PartyCodes::usedByAnother($data['party_code'], $check)) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['party_code' => __('This code belongs to another customer.')]);
+            }
+            $this->oldPartyCode = $record?->party_code;
+        }
+
         return $data;
     }
 
+    private ?string $oldPartyCode = null;
+
     protected function afterSave(Model $record, array $virtual, Request $request, bool $created): void
     {
+        // a changed customer code changes in the customer's other currencies too
+        if (! $created && $this->oldPartyCode && $record->party_code && $this->oldPartyCode !== $record->party_code) {
+            Account::where('account_type_id', $record->account_type_id)->where('party_code', $this->oldPartyCode)->whereKeyNot($record->id)
+                ->get()->filter(fn (Account $other) => \App\Support\AccountCodes::holder($other->name) === \App\Support\AccountCodes::holder($record->name))
+                ->each(fn (Account $other) => $other->update(['party_code' => $record->party_code]));
+        }
+
         $amount = Num::money($virtual['opening_amount'] ?? 0);
         if (! $created || ! Num::isPositive($amount)) {
             return;

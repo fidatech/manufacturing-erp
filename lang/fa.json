@@ -1186,5 +1186,8 @@
     "QR code for sales bills": "کد QR برای بل فروش",
     "A picture of a QR code (for example your WhatsApp link), printed beside the phone and email on sales bills.": "عکس یک کد QR (مثلاً لینک واتساپ شما) که در کنار تلفن و ایمیل روی بل فروش چاپ می‌شود.",
     "Remove the logo for sales bills": "برداشتن لوگوی بل فروش",
-    "Remove the QR code": "برداشتن کد QR"
+    "Remove the QR code": "برداشتن کد QR",
+    "Customer code": "کد مشتری",
+    "Leave it empty and the system gives the next code, e.g. :code.": "خالی بگذارید تا سیستم کد بعدی را بدهد، مثلاً :code.",
+    "This code belongs to another customer.": "این کد از مشتری دیگری است."
 }

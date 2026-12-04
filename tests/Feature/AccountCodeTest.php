@@ -43,6 +43,52 @@ class AccountCodeTest extends TestCase
         $this->get(route('statement', ['id' => $supplier->id]))->assertOk()->assertSee('2100-001-AFN');
     }
 
+    public function test_a_customer_code_is_typed_or_given_by_the_system(): void
+    {
+        $this->admin();
+        $afn = $this->currency('AFN')->id;
+        $usd = $this->currency('USD')->id;
+        $code = fn (string $name, ?int $currency = null) => Account::where('name', $name)->when($currency, fn ($q) => $q->where('currency_id', $currency))->value('party_code');
+
+        // left empty: the next code; several currencies at once share one code
+        $this->get(route('accounts.create', ['type' => 'customer']))->assertOk()->assertSee('Customer code')->assertSee('CUS001');
+        $this->post(route('accounts.store', ['type' => 'customer']), ['name' => 'Haji Sharif', 'is_active' => '1', 'currencies' => [$afn => ['on' => '1'], $usd => ['on' => '1']]])->assertRedirect();
+        $this->assertSame('CUS001', $code('Haji Sharif', $afn));
+        $this->assertSame('CUS001', $code('Haji Sharif', $usd));
+
+        // typed by the user (kept in capitals)
+        $this->post(route('accounts.store', ['type' => 'customer']), ['name' => 'Junaid', 'party_code' => ' kbl-77 ', 'is_active' => '1', 'currencies' => [$afn => ['on' => '1']]])->assertRedirect();
+        $this->assertSame('KBL-77', $code('Junaid'));
+
+        // the next given code follows the highest CUS number
+        $this->post(route('accounts.store', ['type' => 'customer']), ['name' => 'Shaheer', 'party_code' => 'CUS010', 'is_active' => '1', 'currencies' => [$afn => ['on' => '1']]])->assertRedirect();
+        $this->post(route('accounts.store', ['type' => 'customer']), ['name' => 'Corner Shop', 'is_active' => '1', 'currencies' => [$afn => ['on' => '1']]])->assertRedirect();
+        $this->assertSame('CUS011', $code('Corner Shop'));
+
+        // a code of another customer is refused; the same customer in a new currency keeps his code
+        $this->post(route('accounts.store', ['type' => 'customer']), ['name' => 'Someone Else', 'party_code' => 'cus001', 'is_active' => '1', 'currencies' => [$afn => ['on' => '1']]])
+            ->assertSessionHasErrors('party_code');
+        $this->post(route('accounts.store', ['type' => 'customer']), ['name' => 'Junaid', 'is_active' => '1', 'currencies' => [$usd => ['on' => '1']]])->assertRedirect();
+        $this->assertSame('KBL-77', $code('Junaid', $usd));
+
+        // changing the code changes it in every currency of that customer; emptying it gives a new one
+        $haji = Account::where('name', 'Haji Sharif')->where('currency_id', $afn)->firstOrFail();
+        $this->put(route('accounts.update', ['type' => 'customer', 'id' => $haji->id]), ['name' => 'Haji Sharif', 'party_code' => 'VIP-1', 'currency_id' => $afn, 'is_active' => '1'])->assertRedirect();
+        $this->assertSame('VIP-1', $code('Haji Sharif', $usd));
+        $corner = Account::where('name', 'Corner Shop')->firstOrFail();
+        $this->put(route('accounts.update', ['type' => 'customer', 'id' => $corner->id]), ['name' => 'Corner Shop', 'party_code' => '', 'currency_id' => $afn, 'is_active' => '1'])->assertRedirect();
+        $this->assertSame('CUS012', $code('Corner Shop'));
+
+        // a customer made anywhere else (quick add, client data, a test helper) gets a code too; other kinds do not
+        $this->assertMatchesRegularExpression('/^CUS\d{3}$/', $this->account('customer', 'Made Elsewhere', 'USD')->party_code);
+        $this->assertNull($this->account('supplier', 'Zahir Plastic', 'AFN')->party_code);
+
+        // listed, searched and shown when choosing the customer of a sale
+        $this->get(route('accounts.index', ['type' => 'customer']))->assertOk()->assertSee('Customer code')->assertSee('KBL-77');
+        $this->get(route('accounts.index', ['type' => 'customer', 'q' => 'kbl-77']))->assertOk()->assertSee('Junaid')->assertDontSee('Haji Sharif');
+        $this->get(route('sales.create', ['type' => 'invoice']))->assertOk()->assertSee('KBL-77 · Junaid');
+    }
+
     public function test_customers_have_categories(): void
     {
         $this->admin();

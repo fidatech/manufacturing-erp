@@ -1186,5 +1186,8 @@
     "QR code for sales bills": "د پلور بل لپاره QR کوډ",
     "A picture of a QR code (for example your WhatsApp link), printed beside the phone and email on sales bills.": "د QR کوډ انځور (لکه ستاسو د واټساپ لینک)، چې د پلور بل کې د تلیفون او بریښنالیک تر څنګ چاپېږي.",
     "Remove the logo for sales bills": "د پلور بل لوګو لرې کول",
-    "Remove the QR code": "QR کوډ لرې کول"
+    "Remove the QR code": "QR کوډ لرې کول",
+    "Customer code": "د پیرودونکي کوډ",
+    "Leave it empty and the system gives the next code, e.g. :code.": "تش یې پرېږدئ، سیسټم به راتلونکی کوډ ورکړي، لکه :code.",
+    "This code belongs to another customer.": "دا کوډ د بل پیرودونکي دی."
 }

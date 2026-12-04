@@ -23,6 +23,14 @@ class Account extends Model
                 $account->code = \App\Support\AccountCodes::for($account);
             }
         });
+
+        // a customer code (CUS001): the one typed, otherwise the same customer's code in another currency, otherwise the next number
+        static::saving(function (Account $account) {
+            $account->party_code = \App\Support\PartyCodes::clean($account->party_code);
+            if ($account->party_code === null && ! $account->system_key && \App\Support\PartyCodes::prefixFor($account)) {
+                $account->party_code = \App\Support\PartyCodes::for($account);
+            }
+        });
     }
 
     public function type(): BelongsTo

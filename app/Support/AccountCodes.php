@@ -84,7 +84,7 @@ class AccountCodes
     }
 
     /** A name without the currency at its end, in small letters: "Cash USD" becomes "cash". */
-    private static function holder(string $name): string
+    public static function holder(string $name): string
     {
         static $codes = null;
         $codes ??= Currency::pluck('code')->map(fn ($code) => preg_quote($code, '/'))->implode('|');

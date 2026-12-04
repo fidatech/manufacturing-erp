@@ -32,7 +32,7 @@
                     <select class="form-select" id="f-customer" name="customer_id" {{ quick_add('accounts', __('New customer'), 'accounts.create', ['type' => 'customer']) }} required data-search data-party>
                         <option value="">{{ __('Choose…') }}</option>
                         @foreach ($customers as $customer)
-                            <option value="{{ $customer->id }}" data-cur="{{ $customer->currency->code }}" @selected((string) old('customer_id', $from?->customer_id ?? request('customer')) === (string) $customer->id)>{{ $customer->name }}{{ $customer->company ? ' · '.$customer->company : '' }} ({{ $customer->currency->code }})</option>
+                            <option value="{{ $customer->id }}" data-cur="{{ $customer->currency->code }}" @selected((string) old('customer_id', $from?->customer_id ?? request('customer')) === (string) $customer->id)>{{ $customer->party_code ? $customer->party_code.' · ' : '' }}{{ $customer->name }}{{ $customer->company ? ' · '.$customer->company : '' }} ({{ $customer->currency->code }})</option>
                         @endforeach
                     </select>
                     <div class="form-text">{{ __('Prices are in the currency of the customer\'s account.') }}</div>
