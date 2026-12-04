@@ -22,7 +22,7 @@
 @php $back = $kind === 'expense' ? route('expenses.index') : route('money.index'); @endphp
 <x-page-header :title="$heading" icon="money-bill-wave" :crumbs="[[$kind === 'expense' ? __('Expenses') : __('Money'), $back], [$heading]]" />
 
-<form method="POST" action="{{ route('money.store', ['kind' => $kind]) }}" class="money-entry" @if ($multi) data-money-lines data-kind="{{ $kind }}" data-rates="{{ json_encode($rates) }}" data-texts="{{ json_encode(['Only' => __('Only'), 'Balance' => __('Balance'), 'Balance now' => __('Balance now'), 'Choose who first' => __('Choose who first'), 'Settled: nothing left between you.' => __('Settled: nothing left between you.')]) }}" @else data-money-form @endif>
+<form method="POST" action="{{ route('money.store', ['kind' => $kind]) }}" class="money-entry" enctype="multipart/form-data" @if ($multi) data-money-lines data-kind="{{ $kind }}" data-rates="{{ json_encode($rates) }}" data-texts="{{ json_encode(['Only' => __('Only'), 'Balance' => __('Balance'), 'Balance now' => __('Balance now'), 'Choose who first' => __('Choose who first'), 'Settled: nothing left between you.' => __('Settled: nothing left between you.')]) }}" @else data-money-form @endif>
     @csrf
     <input type="hidden" name="group" value="{{ $group }}">
 
@@ -140,9 +140,17 @@
                                 <div class="form-text">{{ __('The number of the bank or sarafi transfer, a cheque number … It is printed on the receipt.') }}</div>
                             </div>
                         @endif
-                        <div class="col-12 {{ $multi ? 'col-md-7' : '' }}">
+                        <div class="col-12 {{ $multi ? 'col-md-7' : 'col-md-6' }}">
                             <label class="form-label" for="f-description">{{ __('Note') }}</label>
                             <input type="text" class="form-control" id="f-description" name="description" value="{{ old('description') }}" maxlength="500">
+                        </div>
+                        <div class="col-12 {{ $multi ? '' : 'col-md-6' }}">
+                            <label class="form-label" for="f-receipt-file">{{ __('Receipt file') }}</label>
+                            <input type="file" class="form-control @error('receipt_file') is-invalid @enderror" id="f-receipt-file" name="receipt_file" accept="image/*,application/pdf,.heic,.heif">
+                            @error('receipt_file')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                            <div class="form-text">{{ __('A photo or scan of the paper receipt (TT slip, bank paper, bill): picture or PDF, up to 10 MB. On a phone you can take the photo directly.') }}</div>
                         </div>
                     </div>
                 </div>

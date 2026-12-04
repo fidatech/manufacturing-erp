@@ -1210,5 +1210,8 @@
     "Lab Manager": "مدیر لابراتوار",
     "The person signed in. Each tester signs in with their own account.": "شخصی که وارد سیستم شده است. هر آزمایش‌کننده با حساب خود وارد می‌شود.",
     "Administrator": "مدیر سیستم",
-    "Laboratory Officer": "کارمند لابراتوار"
+    "Laboratory Officer": "کارمند لابراتوار",
+    "Receipt file": "فایل رسید",
+    "receipt file": "فایل رسید",
+    "A photo or scan of the paper receipt (TT slip, bank paper, bill): picture or PDF, up to 10 MB. On a phone you can take the photo directly.": "عکس یا اسکن رسید کاغذی (رسید TT، کاغذ بانک، بل): عکس یا PDF تا ۱۰ میگابایت. در موبایل می‌توانید مستقیماً عکس بگیرید."
 }

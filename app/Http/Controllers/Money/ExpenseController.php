@@ -54,7 +54,7 @@ class ExpenseController extends Controller
         $total = Num::money(Num::sum($byCategory->pluck('total')));
 
         $lines = $query->select('journal_lines.*', 'journal_entries.number as entry_number', 'journal_entries.description as entry_description', 'journal_entries.voided_at as entry_voided_at')
-            ->with(['account', 'entry.lines.account.currency', 'entry.creator'])
+            ->with(['account', 'entry.lines.account.currency', 'entry.creator', 'entry.receiptFile'])
             ->orderByDesc('journal_lines.date')->orderByDesc('journal_lines.id')
             ->paginate(per_page(25))->withQueryString();
 

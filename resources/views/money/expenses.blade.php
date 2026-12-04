@@ -95,7 +95,8 @@
                         @endphp
                         <tr class="{{ $void ? 'text-decoration-line-through text-muted' : '' }}">
                             <td class="text-nowrap">{{ fmt_date($line->date) }}</td>
-                            <td class="text-nowrap">{{ $line->entry_number }}@if ($void) <span class="badge-soft danger">{{ __('Cancelled') }}</span>@endif</td>
+                            <td class="text-nowrap">{{ $line->entry_number }}@if ($void) <span class="badge-soft danger">{{ __('Cancelled') }}</span>@endif
+                                @if ($line->entry?->receiptFile)<a class="ms-1" href="{{ route('money.receipt-file', ['id' => $line->journal_entry_id]) }}" target="_blank" rel="noopener" title="{{ __('Receipt file') }}"><x-icon name="paperclip" /></a>@endif</td>
                             <td><span class="badge-soft secondary">{{ $line->account->name }}</span></td>
                             <td>{{ $paid?->account->name }}</td>
                             <td class="text-end text-nowrap fw-semibold">{{ $paid ? money($paid->credit, $paid->account->currency->code) : '' }}</td>

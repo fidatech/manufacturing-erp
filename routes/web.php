@@ -199,6 +199,7 @@ Route::middleware('auth')->group(function () use ($crud) {
     Route::post('money/{kind}', [MoneyController::class, 'store'])->name('money.store');
     Route::delete('money/{id}', [MoneyController::class, 'destroy'])->name('money.destroy')->whereNumber('id');
     Route::get('money/{id}/receipt', [MoneyController::class, 'receipt'])->name('money.receipt')->whereNumber('id');
+    Route::get('money/{id}/receipt-file', [MoneyController::class, 'receiptFile'])->name('money.receipt-file')->whereNumber('id');
     Route::get('dead-cash', [DeadCashController::class, 'index'])->name('dead-cash.index');
     Route::post('dead-cash', [DeadCashController::class, 'store'])->name('dead-cash.store');
     Route::delete('dead-cash/{id}', [DeadCashController::class, 'destroy'])->name('dead-cash.destroy')->whereNumber('id');

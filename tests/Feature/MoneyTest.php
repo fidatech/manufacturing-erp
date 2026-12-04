@@ -79,6 +79,41 @@ class MoneyTest extends TestCase
         $this->assertDatabaseCount('journal_entries', 0);
     }
 
+    public function test_a_payment_to_a_supplier_keeps_its_receipt_file(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $this->admin();
+        $supplier = $this->account('supplier', 'Javed', 'USD');
+        $cash = $this->cash('USD');
+
+        $this->get(route('money.create', ['kind' => 'out', 'group' => 'supplier']))->assertOk()->assertSee('Receipt file')->assertSee('enctype="multipart/form-data"', false);
+
+        // a phone photo of the TT slip goes with the payment
+        $this->post(route('money.store', ['kind' => 'out']), ['group' => 'supplier', 'date' => '2026-10-27', 'other_id' => $supplier->id, 'reference' => 'TT-5521',
+            'lines' => [['money_id' => $cash->id, 'amount' => '500']], 'receipt_file' => \Illuminate\Http\UploadedFile::fake()->image('tt-slip.jpg', 600, 800)])->assertRedirect(route('money.index'));
+        $entry = JournalEntry::where('type', 'payment')->firstOrFail();
+        $file = $entry->receiptFile;
+        $this->assertNotNull($file);
+        $this->assertSame('tt-slip.jpg', $file->original_name);
+        \Illuminate\Support\Facades\Storage::disk('local')->assertExists($file->path);
+        $this->get(route('money.index'))->assertOk()->assertSee(route('money.receipt-file', ['id' => $entry->id]));
+        $this->get(route('money.receipt-file', ['id' => $entry->id]))->assertOk()->assertHeader('Content-Disposition', 'inline; filename="tt-slip.jpg"');
+
+        // without a file nothing changes; a file that is not a picture or PDF is refused and nothing is saved
+        $this->post(route('money.store', ['kind' => 'out']), ['date' => '2026-10-28', 'money_id' => $cash->id, 'other_id' => $supplier->id, 'amount' => '100'])->assertRedirect();
+        $this->assertNull(JournalEntry::where('type', 'payment')->latest('id')->first()->receiptFile);
+        $this->post(route('money.store', ['kind' => 'out']), ['date' => '2026-10-29', 'money_id' => $cash->id, 'other_id' => $supplier->id, 'amount' => '50',
+            'receipt_file' => \Illuminate\Http\UploadedFile::fake()->create('virus.exe', 20, 'application/octet-stream')])->assertSessionHasErrors('receipt_file');
+        $this->assertSame(2, JournalEntry::where('type', 'payment')->count());
+
+        // an expense with its bill
+        $rent = $this->account('expense', 'Rent', 'USD');
+        $this->post(route('money.store', ['kind' => 'expense']), ['date' => today_iso(), 'money_id' => $cash->id, 'other_id' => $rent->id, 'amount' => '300',
+            'receipt_file' => \Illuminate\Http\UploadedFile::fake()->create('bill.pdf', 120, 'application/pdf')])->assertRedirect(route('expenses.index'));
+        $expense = JournalEntry::where('type', 'expense')->firstOrFail();
+        $this->get(route('expenses.index'))->assertOk()->assertSee(route('money.receipt-file', ['id' => $expense->id]));
+    }
+
     public function test_money_in_money_out_and_expense(): void
     {
         $this->admin();

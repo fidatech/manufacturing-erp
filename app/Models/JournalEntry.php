@@ -18,6 +18,12 @@ class JournalEntry extends Model
         return $this->hasMany(JournalLine::class);
     }
 
+    /** The photo or scan of the paper receipt kept with a money entry (Money in / Money out / Expense). */
+    public function receiptFile(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Attachment::class, 'subject_id')->where('subject_type', 'JournalEntry')->latestOfMany();
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

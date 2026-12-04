@@ -69,7 +69,7 @@ class MoneyController extends Controller
             // the currency the money moved in
             ->when($currency > 0, fn ($q) => $q->whereHas('lines', fn ($l) => $l->whereHas('account', fn ($a) => $a->where('currency_id', $currency))));
 
-        $entries = $query->with(['lines.account.currency', 'lines.account.type', 'creator'])
+        $entries = $query->with(['lines.account.currency', 'lines.account.type', 'creator', 'receiptFile'])
             ->orderByDesc('date')->orderByDesc('id')
             ->paginate(per_page(25))->withQueryString();
 
@@ -141,7 +141,10 @@ class MoneyController extends Controller
             'lines.*.other_amount' => ['nullable', 'numeric', 'gt:0'],
             'description' => ['nullable', 'string', 'max:500'],
             'reference' => ['nullable', 'string', 'max:100'],
+            // a photo or scan of the paper receipt (TT slip, bank paper, bill); a phone photo is fine
+            'receipt_file' => ['nullable', 'file', 'max:10240', 'mimes:pdf,jpg,jpeg,png,webp,heic,heif'],
         ], [], [
+            'receipt_file' => __('receipt file'),
             'other_id' => __('account'), 'lines.*.money_id' => __('money account'), 'lines.*.amount' => __('amount'),
             'lines.*.other_amount' => __('amount in the other currency'), 'lines.*.rate' => __('exchange rate'),
         ]);
@@ -191,14 +194,32 @@ class MoneyController extends Controller
 
         $description = trim(($data['description'] ?? '') ?: $this->heading($kind, $group).': '.$other->name.(count($parts) > 1 ? ' ('.implode(' + ', $parts).')' : ''));
 
-        $entry = DB::transaction(function () use ($type, $date, $description, $lines, $data) {
-            $entry = Ledger::post($type, $date, $description, $lines);
-            if (! empty($data['reference'])) {
-                $entry->update(['reference' => trim($data['reference'])]);
-            }
+        $file = $request->file('receipt_file');
+        $stored = $file ? $file->store('documents/'.date('Y/m'), 'local') : null;
+        try {
+            $entry = DB::transaction(function () use ($type, $date, $description, $lines, $data, $file, $stored, $request) {
+                $entry = Ledger::post($type, $date, $description, $lines);
+                if (! empty($data['reference'])) {
+                    $entry->update(['reference' => trim($data['reference'])]);
+                }
+                if ($stored) {
+                    \App\Models\Attachment::create([
+                        'subject_type' => 'JournalEntry', 'subject_id' => $entry->id, 'category' => 'Receipt',
+                        'title' => __('Receipt').' '.$entry->number.(! empty($data['reference']) ? ' · '.trim($data['reference']) : ''),
+                        'path' => $stored, 'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
+                        'mime' => $file->getMimeType(), 'size' => $file->getSize(), 'uploaded_by' => $request->user()->id,
+                    ]);
+                }
 
-            return $entry;
-        });
+                return $entry;
+            });
+        } catch (\Throwable $e) {
+            // nothing was saved: do not keep the uploaded file either
+            if ($stored) {
+                \Illuminate\Support\Facades\Storage::disk('local')->delete($stored);
+            }
+            throw $e;
+        }
         audit('created', $entry, $entry->number.' '.$description);
 
         return redirect()->to($request->input('return') === 'capital' ? route('capital') : ($kind === 'expense' ? route('expenses.index') : route('money.index')))
@@ -227,6 +248,22 @@ class MoneyController extends Controller
             'title' => $isTt ? __('TT Receipt') : ($entry->type === 'receipt' ? __('Money Receipt') : __('Payment Voucher')),
             'isTt' => $isTt,
             'logo' => \App\Http\Controllers\Setup\CompanyController::logoDataUri(),
+        ]);
+    }
+
+    /** The receipt file kept with a money entry, opened in the browser (a photo or PDF) for anyone who may see money. */
+    public function receiptFile(Request $request): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        Gate::authorize('money.view');
+
+        $entry = JournalEntry::whereIn('type', self::TYPES)->findOrFail($request->route('id'));
+        $file = $entry->receiptFile;
+        abort_unless($file && \Illuminate\Support\Facades\Storage::disk('local')->exists($file->path), 404);
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->response($file->path, $file->original_name, [
+            'Content-Type' => $file->mime ?: 'application/octet-stream',
+            'Content-Disposition' => 'inline; filename="'.addslashes($file->original_name).'"',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 
