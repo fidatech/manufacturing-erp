@@ -1199,5 +1199,12 @@
     "Job and salary": "وظیفه و معاش",
     "Anything worth remembering about this account": "هر چیزی که در باره این حساب باید به یاد بماند",
     "e.g. Azizi Bank": "مثلاً عزیزی بانک",
-    "In the currency of the account": "به ارز همین حساب"
+    "In the currency of the account": "به ارز همین حساب",
+    "Per one": "برای یک واحد",
+    "Average cost (:base)": "قیمت اوسط (:base)",
+    "Type another quantity here": "مقدار دیگر را اینجا بنویسید",
+    "Everything is in stock": "همه مواد موجود است",
+    "Buy or transfer the short materials first": "اول مواد کم را خریداری یا انتقال دهید",
+    "Total cost of what is short (:base)": "مجموع قیمت مواد کم (:base)",
+    "Needed = per one × how many to make. In stock is the stock of :warehouse on :date. Costs are at average cost in :base.": "لازم = برای یک واحد × مقدار تولید. موجودی، موجودی :warehouse در تاریخ :date است. قیمت‌ها به قیمت اوسط به :base است."
 }

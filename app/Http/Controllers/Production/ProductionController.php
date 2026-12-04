@@ -61,7 +61,7 @@ class ProductionController extends Controller
      * Materials check: for a recipe and a number of batches, how much of each raw material
      * is needed, how much is in stock and how much is short. Prints as PDF and downloads as Excel.
      */
-    public function materials(Request $request): View
+    public function materials(Request $request): View|\Symfony\Component\HttpFoundation\Response
     {
         Gate::authorize('production.view');
 
@@ -88,6 +88,19 @@ class ProductionController extends Controller
                 $costShort = Num::add($costShort, $shortCost);
                 $rows[] = $need + ['short' => $short, 'short_cost' => $shortCost];
             }
+        }
+
+        // Excel: a designed sheet with live formulas, instead of the plain table export
+        if ($recipe && $request->query('export') === 'xlsx' && class_exists(\ZipArchive::class)) {
+            $warehouseName = $warehouseId ? (string) $warehouses->firstWhere('id', $warehouseId)?->name : __('All warehouses');
+            $water = Num::qty(Num::mul($recipe->water(), $qty ?: 1));
+            $bytes = \App\Exports\MaterialsCheckXlsx::build($recipe, (string) ($qty ?: 1), $warehouseName, $rows, $canMake, $water, Rates::base()->code);
+            $file = \Illuminate\Support\Str::slug(__('Materials Check').' '.$recipe->item->name) ?: 'materials-check';
+
+            return response($bytes, 200, [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Disposition' => 'attachment; filename="'.$file.'-'.now()->format('Y-m-d').'.xlsx"',
+            ]);
         }
 
         return view('production.materials', [

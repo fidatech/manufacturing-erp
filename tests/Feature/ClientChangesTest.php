@@ -251,7 +251,22 @@ class ClientChangesTest extends TestCase
         $page = $this->get(route('production.materials', ['recipe' => $recipe->id, 'qty' => '30', 'warehouse' => $warehouse->id]))->assertOk();
         $page->assertSee('Materials Check')->assertSee('Sugar')->assertSee('Citric Acid')->assertSee('Short')->assertSee('1 / 2')->assertSee('20.00 USD');
         $this->assertStringContainsString('>20<', str_replace([' ', "\n"], '', $page->getContent()));
-        $this->get(route('production.materials', ['recipe' => $recipe->id, 'qty' => '30', 'warehouse' => $warehouse->id, 'export' => 'xlsx']))->assertOk();
+        // the Excel is a designed sheet with live formulas: the quantity box drives every row
+        $excel = $this->get(route('production.materials', ['recipe' => $recipe->id, 'qty' => '30', 'warehouse' => $warehouse->id, 'export' => 'xlsx']))->assertOk()
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $path = tempnam(sys_get_temp_dir(), 'x');
+        file_put_contents($path, $excel->getContent());
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($path) === true);
+        $sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $styles = $zip->getFromName('xl/styles.xml');
+        $zip->close();
+        @unlink($path);
+        foreach (['Materials Check', 'Citric Acid', 'Raw store', '<c r="C5" s="7"><v>30.0000</v></c>', 'E10*$C$5', 'MAX(0,F11-G11)', '<v>5.0000</v>', 'SUM(J10:J11)', '<v>20.00</v>',
+            'state="frozen"', 'mergeCell ref="A1:K1"', 'conditionalFormatting', 'orientation="landscape"'] as $part) {
+            $this->assertStringContainsString($part, $sheet);
+        }
+        $this->assertStringContainsString('FF1E3A8A', $styles);
         $this->get(route('production.materials', ['recipe' => $recipe->id, 'qty' => '30', 'print' => 1]))->assertOk()->assertSee('Mango Juice');
         $this->get(route('production.create', ['recipe' => $recipe->id, 'qty' => '30', 'warehouse' => $warehouse->id]))->assertOk()->assertSee('Materials PDF')->assertSee('Materials Excel');
     }

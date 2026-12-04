@@ -1199,5 +1199,12 @@
     "Job and salary": "دنده او معاش",
     "Anything worth remembering about this account": "هر هغه څه چې د دې حساب په اړه باید یاد وساتل شي",
     "e.g. Azizi Bank": "لکه عزیزي بانک",
-    "In the currency of the account": "د همدې حساب په اسعارو"
+    "In the currency of the account": "د همدې حساب په اسعارو",
+    "Per one": "د یوه لپاره",
+    "Average cost (:base)": "منځنۍ بیه (:base)",
+    "Type another quantity here": "بل مقدار دلته ولیکئ",
+    "Everything is in stock": "ټول توکي شته",
+    "Buy or transfer the short materials first": "لومړی کم توکي واخلئ یا یې انتقال کړئ",
+    "Total cost of what is short (:base)": "د کمو توکو ټوله بیه (:base)",
+    "Needed = per one × how many to make. In stock is the stock of :warehouse on :date. Costs are at average cost in :base.": "اړین = د یوه لپاره × د تولید شمېر. موجودي د :warehouse موجودي ده په :date. بیې په :base کې منځنۍ بیې دي."
 }
