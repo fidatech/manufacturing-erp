@@ -58,7 +58,24 @@ class EnterpriseReportTest extends TestCase
         foreach (['Overview', 'Profit and loss', 'Balance sheet', 'Trial balance', 'Cash flow', 'Sales', 'Purchases', 'Who owes whom', 'Stock', 'Production', 'Transactions'] as $sheet) {
             $this->assertStringContainsString('name="'.$sheet.'"', $book);
         }
-        $this->assertSame(11, substr_count($book, '<sheet '));
+        // statements of every kind of account that has something: customers, suppliers, cash ...
+        foreach (['Customer statements', 'Supplier statements', 'Cash box statements'] as $sheet) {
+            $this->assertStringContainsString('name="'.$sheet.'"', $book);
+        }
+        $this->assertGreaterThanOrEqual(14, substr_count($book, '<sheet '));
+        $customerSheet = null;
+        foreach ($files as $file => $xml) {
+            if (str_contains($xml, 'Customer statements') && str_contains($file, 'worksheets/')) {
+                $customerSheet = str_replace('&apos;', "'", $xml);
+            }
+        }
+        $this->assertNotNull($customerSheet);
+        $this->assertStringContainsString('Shaheer', $customerSheet);
+        // the summary name opens the statement; the statement goes back to the summary; the balance is a running formula
+        $this->assertMatchesRegularExpression('/location="\'Customer statements\'!A\d+"/', $customerSheet);
+        $this->assertStringContainsString('location="\'Customer statements\'!A5"', $customerSheet);
+        $this->assertMatchesRegularExpression('/<f>H\d+\+F\d+-G\d+<\/f>/', $customerSheet);
+        $this->assertStringContainsString('<v>550.00</v>', $customerSheet);   // 650 sold - 100 received
 
         $overview = str_replace('&apos;', "'", $files['xl/worksheets/sheet1.xml']);
         // key figures are formulas pointing at their sheets; the contents link to every sheet
@@ -67,7 +84,7 @@ class EnterpriseReportTest extends TestCase
         $this->assertStringContainsString('location="\'Balance sheet\'!A1"', $overview);
         $this->assertStringContainsString('location="\'Transactions\'!A1"', $overview);
         // every other sheet links back to the overview and has live totals
-        for ($n = 2; $n <= 11; $n++) {
+        for ($n = 2; $n <= substr_count($book, '<sheet '); $n++) {
             $this->assertStringContainsString('location="\'Overview\'!A1"', str_replace('&apos;', "'", $files["xl/worksheets/sheet$n.xml"]), "sheet $n");
         }
         $sales = $files['xl/worksheets/sheet6.xml'];

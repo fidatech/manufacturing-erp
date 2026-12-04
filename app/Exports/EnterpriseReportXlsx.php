@@ -24,6 +24,26 @@ class EnterpriseReportXlsx
 {
     private const OVERVIEW = 'Overview';
 
+    /** kind of account => [sheet, what it shows] */
+    private const STATEMENTS = [
+        'customer' => ['Customer statements', 'Every customer: opening balance, every movement and the balance after it'],
+        'supplier' => ['Supplier statements', 'Every supplier: opening balance, every movement and the balance after it'],
+        'cash' => ['Cash box statements', 'Every cash box: money at the start, in, out and the balance after each'],
+        'bank' => ['Bank statements', 'Every bank account: money at the start, in, out and the balance after each'],
+        'sarafi' => ['Sarafi statements', 'Every sarafi account: opening balance, every movement and the balance after it'],
+        'expense' => ['Expense statements', 'Every expense category: what was spent, line by line'],
+        'income' => ['Income statements', 'Every income category: what came in, line by line'],
+        'shareholder' => ['Shareholder statements', 'Every shareholder: money put in, taken out and profit shared'],
+        'employee' => ['Employee statements', 'Every employee: salaries due and paid'],
+        'liability' => ['Loan statements', 'Every loan and liability: opening balance and every movement'],
+        'warehouse_manager' => ['Warehouse manager statements', 'Every warehouse manager: opening balance and every movement'],
+    ];
+
+    /** Lines of all statements in one file, at most (a shorter period gives the rest). */
+    private const STATEMENT_LINES = 30000;
+
+    private int $statementLines = 0;
+
     private string $from;
 
     private string $to;
@@ -65,6 +85,10 @@ class EnterpriseReportXlsx
             $can('stock.view') && $this->stock();
             $can('production.view') && $this->production();
             $can('report_transactions.view') && $this->transactions();
+            // a statement sheet for every kind of account the person may see the statements of
+            foreach (self::STATEMENTS as $type => [$title, $about]) {
+                $can(Access::accountScreen($type).'.balance') && $this->statements($type, $title, $about);
+            }
         } finally {
             app()->instance('request', $request);
         }
@@ -460,6 +484,135 @@ class EnterpriseReportXlsx
         $x->freezeAbove(6);
     }
 
+    /**
+     * One sheet for one kind of account: a summary of every account (each name opens its statement below),
+     * then the statement of each account with its opening balance, every line and a running balance
+     * that is a live formula. Amounts in the account's own currency; the summary also has the main currency.
+     */
+    private function statements(string $type, string $title, string $about): void
+    {
+        $accounts = \App\Models\Account::ofType($type)->with(['currency', 'type'])->orderBy('name')->orderBy('currency_id')->get();
+        if ($accounts->isEmpty()) {
+            return;
+        }
+        $ids = $accounts->pluck('id')->all();
+        $dayBefore = \Carbon\CarbonImmutable::parse($this->from)->subDay()->toDateString();
+        $opening = \App\Services\Ledger::balances($ids, null, $dayBefore);
+        $closing = \App\Services\Ledger::balances($ids, null, $this->to);
+        $room = max(0, self::STATEMENT_LINES - $this->statementLines);
+        $lines = \App\Models\JournalLine::with('entry:id,number,type,description,reference')->whereIn('account_id', $ids)->where('is_void', false)
+            ->whereDate('date', '>=', $this->from)->whereDate('date', '<=', $this->to)
+            ->orderBy('date')->orderBy('id')->limit($room + 1)
+            ->get(['id', 'journal_entry_id', 'account_id', 'date', 'debit', 'credit', 'memo'])->groupBy('account_id');
+        $cut = $lines->flatten()->count() > $room;
+        $this->statementLines += min($room, $lines->flatten()->count());
+
+        // only accounts with a balance or a movement in the period
+        $accounts = $accounts->filter(fn ($a) => isset($lines[$a->id]) || ! Num::isZero($opening[$a->id]['own'] ?? 0) || ! Num::isZero($closing[$a->id]['own'] ?? 0))->values();
+        $kind = $accounts->first()?->type ?? \App\Models\AccountType::where('key', $type)->first();
+        [$in, $out] = match (true) {
+            (bool) $kind?->is_money => ['In', 'Out'],
+            $type === 'shareholder' => ['Took out', 'Put in'],
+            $type === 'employee' => ['Paid to them', 'Due to them'],
+            (bool) $kind?->is_party => ['We gave', 'We received'],
+            default => ['Debit', 'Credit'],
+        };
+
+        $x = $this->sheet($title, $about, [12, 14, 16, 36, 14, 16, 16, 18, 16], $this->period(), true);
+        $sheet = __($title);
+        $x->set('A5', __('Summary'), 'section')->merge('A5:I5', 'section');
+        $heads = ['#', 'Code', 'Currency', 'Name', 'At the start', $in, $out, 'At the end', 'At the end (:base)'];
+        foreach ($heads as $i => $head) {
+            $x->set(XlsxSheet::column($i + 1).'6', __($head, ['base' => $this->base]), 'head');
+        }
+        $x->height(6, 30);
+        $first = 7;
+        $summaryRow = [];
+        foreach ($accounts as $n => $a) {
+            $summaryRow[$a->id] = $first + $n;
+        }
+        $last = $first + max(count($accounts), 1) - 1;
+        if ($accounts->isEmpty()) {
+            $x->set('A7', __('Nothing in this period.'), 'muted')->merge('A7:I7', 'muted');
+        }
+
+        // the statements, below the summary
+        $r = $last + 3;
+        $x->set('A'.($r - 1), __('Statements'), 'section')->merge('A'.($r - 1).':I'.($r - 1), 'section');
+        $blocks = [];
+        foreach ($accounts as $a) {
+            $own = $a->currency->code;
+            $start = $r;
+            $x->set('A'.$r, $a->name.($a->code ? '  ·  '.$a->code : '').'  ·  '.$own, 'subtitle')->merge('A'.$r.':H'.$r, 'subtitle');
+            $x->set('I'.$r, '↑ '.__('Summary'), 'back')->link('I'.$r, $sheet, 'A5', __('Back to the summary'));
+            $x->height($r, 22);
+            $r++;
+            foreach (['Date', 'Entry', 'Kind', 'Description', 'Reference', $in, $out, 'Balance', ''] as $i => $head) {
+                $x->set(XlsxSheet::column($i + 1).$r, $head === '' ? null : __($head), 'head');
+            }
+            $x->height($r, 24);
+            $r++;
+            $x->set('A'.$r, null, 'muted')->set('B'.$r, null, 'muted')->set('C'.$r, null, 'muted');
+            $x->set('D'.$r, __('Balance at the start'), 'text_bold')->set('E'.$r, null, 'muted')->set('F'.$r, null, 'muted')->set('G'.$r, null, 'muted');
+            $x->set('H'.$r, $opening[$a->id]['own'] ?? '0', 'money_bold', number: true);
+            $openingRow = $r;
+            $r++;
+            $firstLine = $r;
+            $running = $opening[$a->id]['own'] ?? '0';
+            foreach ($lines[$a->id] ?? [] as $line) {
+                $running = Num::money(Num::add($running, Num::sub($line->debit, $line->credit)));
+                $meta = \App\Support\EntryType::meta($line->entry?->type);
+                $x->set('A'.$r, fmt_date($line->date), 'date');
+                $x->set('B'.$r, $line->entry?->number, 'center');
+                $x->set('C'.$r, $meta['label'] ?? ($meta[0] ?? ''), 'text');
+                $x->set('D'.$r, $line->memo ?: (string) $line->entry?->description, 'text');
+                $x->set('E'.$r, $line->entry?->reference, 'center');
+                $x->set('F'.$r, Num::money($line->debit), 'money', number: true);
+                $x->set('G'.$r, Num::money($line->credit), 'money', number: true);
+                $x->formula('H'.$r, 'H'.($r - 1).'+F'.$r.'-G'.$r, $running, 'money_bold');
+                $x->set('I'.$r, null, 'text');
+                $r++;
+            }
+            $lastLine = $r - 1;
+            $hasLines = $lastLine >= $firstLine;
+            $this->total($x, $r, 5, 9, 'Total and balance at the end', [
+                'F' => [$hasLines ? 'SUM(F'.$firstLine.':F'.$lastLine.')' : '0', $this->sum(($lines[$a->id] ?? collect())->pluck('debit'))],
+                'G' => [$hasLines ? 'SUM(G'.$firstLine.':G'.$lastLine.')' : '0', $this->sum(($lines[$a->id] ?? collect())->pluck('credit'))],
+                'H' => ['H'.$openingRow.'+F'.$r.'-G'.$r, $running],
+            ]);
+            $x->when('H'.$openingRow.':H'.$r, 'H'.$openingRow.'<0', 'bad');
+            $blocks[$a->id] = [$start, $openingRow, $r];
+            $r += 3;
+        }
+        if ($cut) {
+            $x->set('A'.$r, __('Only the first :n lines of all statements are in this file. Choose a shorter period for the rest.', ['n' => number_format(self::STATEMENT_LINES)]), 'note')->merge('A'.$r.':I'.$r, 'note');
+        }
+
+        // the summary, now that every statement has its place: each name opens its statement
+        foreach ($accounts as $n => $a) {
+            $row = $summaryRow[$a->id];
+            [$start, $openingRow, $totalRow] = $blocks[$a->id];
+            $x->set('A'.$row, $n + 1, 'center', number: true);
+            $x->set('B'.$row, $a->code, 'center');
+            $x->set('C'.$row, $a->currency->code, 'center');
+            $x->set('D'.$row, $a->name, 'link_box')->link('D'.$row, $sheet, 'A'.$start, __('Open the statement'));
+            $x->formula('E'.$row, 'H'.$openingRow, $opening[$a->id]['own'] ?? '0', 'money');
+            $x->formula('F'.$row, 'F'.$totalRow, $this->sum(($lines[$a->id] ?? collect())->pluck('debit')), 'money');
+            $x->formula('G'.$row, 'G'.$totalRow, $this->sum(($lines[$a->id] ?? collect())->pluck('credit')), 'money');
+            $x->formula('H'.$row, 'H'.$totalRow, $closing[$a->id]['own'] ?? '0', 'money_bold');
+            $x->set('I'.$row, $closing[$a->id]['base'] ?? '0', 'money', number: true);
+            $x->height($row, 18);
+        }
+        if ($accounts->isNotEmpty()) {
+            $baseTotal = $this->sum(collect($accounts)->map(fn ($a) => $closing[$a->id]['base'] ?? '0'));
+            $this->total($x, $last + 1, 8, 9, 'Total (:base)', ['I' => ['SUM(I'.$first.':I'.$last.')', $baseTotal]]);
+            $x->set('A'.($last + 1), __('Total (:base)', ['base' => $this->base]), 'total_label');
+            $x->bars('I'.$first.':I'.$last, 'FF60A5FA');
+            $x->when('H'.$first.':H'.$last, 'H'.$first.'<0', 'bad');
+        }
+        $x->freezeAbove(7);
+    }
+
     // ------------------------------------------------------------------ the first sheet
 
     private function overview(): XlsxSheet
@@ -505,6 +658,10 @@ class EnterpriseReportXlsx
         $x->height($r, 24);
         $n = 0;
         foreach ($this->sheets as $title => [$sheet, $about]) {
+            if ($n === count(array_filter(array_keys($this->sheets), fn ($t) => ! in_array($t, array_column(self::STATEMENTS, 0), true))) && in_array($title, array_column(self::STATEMENTS, 0), true)) {
+                $r++;
+                $x->set('A'.$r, __('Statements'), 'label')->merge('A'.$r.':I'.$r, 'label');
+            }
             $r++;
             $n++;
             $x->set('A'.$r, $n, 'center', number: true);
