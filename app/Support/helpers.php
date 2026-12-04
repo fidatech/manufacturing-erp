@@ -141,3 +141,21 @@ if (! function_exists('company_address')) {
         return text_dir() === 'rtl' ? ($local ?: $english) : ($english ?: $local);
     }
 }
+
+if (! function_exists('upload_limit')) {
+    /** The biggest file the server takes in one form, in bytes (the smaller of upload_max_filesize and post_max_size). */
+    function upload_limit(): int
+    {
+        $bytes = function (string $value): int {
+            $value = trim($value);
+            $number = (float) $value;
+
+            return (int) match (strtolower(substr($value, -1))) {
+                'g' => $number * 1024 ** 3, 'm' => $number * 1024 ** 2, 'k' => $number * 1024, default => $number,
+            };
+        };
+        $limits = array_filter([$bytes((string) ini_get('upload_max_filesize')), $bytes((string) ini_get('post_max_size'))]);
+
+        return $limits ? min($limits) : 10 * 1024 * 1024;
+    }
+}

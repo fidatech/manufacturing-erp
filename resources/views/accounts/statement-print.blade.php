@@ -72,13 +72,15 @@ tr{break-inside:avoid}
 @media (max-width:600px){.head{flex-direction:column;align-items:flex-start}.doc{text-align:start}.info{grid-template-columns:1fr}.sums{grid-template-columns:1fr 1fr}}
 </style>
 {{ \App\Support\Fonts::style() }}
+@include('partials.pdf')
 </head>
 <body>
 <div class="bar">
     <button type="button" onclick="window.print()">{{ __('Print') }}</button>
+    <a href="{{ request()->fullUrlWithQuery(['pdf' => 1]) }}">PDF</a>
     <a href="{{ route('statement', ['id' => $account->id, 'from' => $from, 'to' => $to]) }}">{{ __('Back') }}</a>
 </div>
-<div class="sheet">
+<div class="sheet" data-paper>
     <div class="head">
         <div class="brand">
             @if ($logo)

@@ -9,7 +9,7 @@
 
 @section('content')
 <x-page-header :title="__('Batches and expiry')" icon="hourglass-half" :crumbs="[[__('Stock on hand'), route('stock.index')], [__('Batches and expiry')]]" :subtitle="__('The earliest expiry is at the top. Sales and transfers take these first by themselves.')">
-    <a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print') }}</a>
+    <a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" data-print target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print') }}</a>
 </x-page-header>
 
 <div class="card">

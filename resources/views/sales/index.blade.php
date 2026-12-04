@@ -57,7 +57,7 @@
                         <td>@include('sales.status')</td>
                         <td class="text-end text-nowrap">
                             <a class="btn btn-sm btn-light-secondary" href="{{ route('sales.show', ['id' => $sale->id]) }}">{{ __('Open') }}</a>
-                            <a class="btn btn-sm btn-light-secondary" href="{{ route('sales.print', ['id' => $sale->id] + ($view ? ['paper' => 'delivery'] : [])) }}" target="_blank" rel="noopener">{{ $view ? __('Delivery note') : __('Print') }}</a>
+                            <a class="btn btn-sm btn-light-secondary" href="{{ route('sales.print', ['id' => $sale->id] + ($view ? ['paper' => 'delivery'] : [])) }}" data-print target="_blank" rel="noopener">{{ $view ? __('Delivery note') : __('Print') }}</a>
                         </td>
                     </tr>
                 @empty

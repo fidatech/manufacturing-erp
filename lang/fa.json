@@ -1213,5 +1213,8 @@
     "Laboratory Officer": "کارمند لابراتوار",
     "Receipt file": "فایل رسید",
     "receipt file": "فایل رسید",
-    "A photo or scan of the paper receipt (TT slip, bank paper, bill): picture or PDF, up to 10 MB. On a phone you can take the photo directly.": "عکس یا اسکن رسید کاغذی (رسید TT، کاغذ بانک، بل): عکس یا PDF تا ۱۰ میگابایت. در موبایل می‌توانید مستقیماً عکس بگیرید."
+    "A photo or scan of the paper receipt (TT slip, bank paper, bill): picture or PDF, up to 10 MB. On a phone you can take the photo directly.": "عکس یا اسکن رسید کاغذی (رسید TT، کاغذ بانک، بل): عکس یا PDF تا ۱۰ میگابایت. در موبایل می‌توانید مستقیماً عکس بگیرید.",
+    "This file is bigger than :size MB. Take a photo instead, or make the PDF smaller.": "این فایل بزرگتر از :size میگابایت است. به جای آن عکس بگیرید یا PDF را کوچکتر کنید.",
+    "A photo or scan of the paper receipt (TT slip, bank paper, bill), or a PDF. On a phone you can take the photo directly; a big photo is made smaller before it is sent.": "عکس یا اسکن رسید کاغذی (رسید TT، کاغذ بانک، بل) یا یک PDF. در موبایل می‌توانید مستقیماً عکس بگیرید؛ عکس بزرگ پیش از ارسال کوچک می‌شود.",
+    "Document": "سند"
 }

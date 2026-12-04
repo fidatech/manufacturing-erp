@@ -455,9 +455,113 @@ return a;
 var group = document.createElement('span');
 group.className = 'export-buttons';
 group.appendChild(link({ export: 'xlsx' }, 's-file-excel', 'Excel', false));
-group.appendChild(link({ print: '1', pdf: '1' }, 's-file-pdf', 'PDF', true));
+var pdf = link({ print: '1', pdf: '1' }, 's-file-pdf', 'PDF', false);
+pdf.setAttribute('data-pdf', '');
+group.appendChild(pdf);
 actions.insertBefore(group, actions.firstChild);
 })();
+document.addEventListener('change', function (e) {
+var input = e.target;
+if (!input.matches || !input.matches('input[type="file"][data-shrink]') || !input.files || !input.files[0]) return;
+var file = input.files[0];
+var max = parseInt(input.getAttribute('data-max-bytes'), 10) || 2000000;
+var tooBig = function () { input.value = ''; window.alert(input.getAttribute('data-too-big') || 'The file is too big.'); };
+if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+if (file.size > max) tooBig();
+return;
+}
+var img = new Image();
+var src = URL.createObjectURL(file);
+img.onload = function () {
+URL.revokeObjectURL(src);
+var scale = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+if (scale === 1 && file.size <= max) return;
+var canvas = document.createElement('canvas');
+canvas.width = Math.round(img.naturalWidth * scale);
+canvas.height = Math.round(img.naturalHeight * scale);
+var ctx = canvas.getContext('2d');
+ctx.fillStyle = '#fff';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+var tryQuality = function (quality) {
+canvas.toBlob(function (blob) {
+if (!blob) return;
+if (blob.size > max && quality > 0.45) { tryQuality(quality - 0.15); return; }
+if (blob.size > max) { tooBig(); return; }
+var smaller = new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+try {
+var list = new DataTransfer();
+list.items.add(smaller);
+input.files = list.files;
+} catch (err) {
+if (file.size > max) tooBig();
+}
+}, 'image/jpeg', quality);
+};
+tryQuality(0.85);
+};
+img.onerror = function () { URL.revokeObjectURL(src); if (file.size > max) tooBig(); };
+img.src = src;
+});
+var paperFrame = function (url) {
+var frame = document.createElement('iframe');
+frame.setAttribute('aria-hidden', 'true');
+frame.tabIndex = -1;
+frame.style.cssText = 'position:fixed;left:-12000px;top:0;width:1000px;height:1400px;border:0;opacity:0;pointer-events:none';
+frame.src = url;
+document.body.appendChild(frame);
+return frame;
+};
+var busy = function (button, on) {
+button.classList.toggle('is-busy', on);
+if (on) { button.setAttribute('aria-disabled', 'true'); } else { button.removeAttribute('aria-disabled'); }
+};
+document.addEventListener('click', function (e) {
+var button = e.target.closest('a[data-pdf], a[data-print]');
+if (!button || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+e.preventDefault();
+if (button.getAttribute('aria-disabled') === 'true') return;
+var url = new URL(button.href, window.location.href);
+url.searchParams.set('print', '1');
+busy(button, true);
+if (button.hasAttribute('data-print')) {
+url.searchParams.delete('pdf');
+var printFrame = paperFrame(url.toString());
+printFrame.addEventListener('load', function () {
+var w = printFrame.contentWindow;
+var done = function () { busy(button, false); setTimeout(function () { printFrame.remove(); }, 1000); };
+(w.document.fonts && w.document.fonts.ready ? w.document.fonts.ready : Promise.resolve()).then(function () {
+setTimeout(function () {
+w.addEventListener('afterprint', done);
+w.focus();
+w.print();
+setTimeout(done, 60000);
+}, 200);
+});
+});
+return;
+}
+url.searchParams.set('pdf', '1');
+var frame = paperFrame(url.toString());
+var finish = function () { window.removeEventListener('message', got); clearTimeout(timer); busy(button, false); setTimeout(function () { frame.remove(); }, 500); };
+var got = function (m) {
+if (m.origin !== window.location.origin || m.source !== frame.contentWindow || !m.data || !m.data.type) return;
+if (m.data.type === 'erp-pdf' && m.data.blob) {
+var a = document.createElement('a');
+a.href = URL.createObjectURL(m.data.blob);
+a.download = m.data.name || 'document.pdf';
+document.body.appendChild(a);
+a.click();
+setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+finish();
+} else if (m.data.type === 'erp-pdf-failed') {
+finish();
+window.open(url.toString(), '_blank', 'noopener');
+}
+};
+var timer = setTimeout(function () { finish(); window.open(url.toString(), '_blank', 'noopener'); }, 120000);
+window.addEventListener('message', got);
+});
 var quickModal = null;
 var quickFor = null;
 var quickOpen = function (trigger) {

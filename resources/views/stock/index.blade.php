@@ -10,7 +10,7 @@
 
 @section('content')
 <x-page-header :title="__('Stock on hand')" icon="boxes-stacked" :subtitle="__('What we have now and what it is worth.')">
-    <a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print') }}</a>
+    <a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" data-print target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print') }}</a>
     <a class="btn btn-outline-soft" href="{{ route('stock.batches') }}">{{ __('Batches and expiry') }}</a>
 </x-page-header>
 

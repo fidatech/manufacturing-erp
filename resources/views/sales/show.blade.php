@@ -2,9 +2,12 @@
 
 @section('content')
 <x-page-header :title="$title" icon="file-invoice-dollar" :crumbs="[[\App\Http\Controllers\Trade\SaleController::names()[$sale->type], route('sales.index', ['type' => $sale->type])], [$sale->number]]">
-    <a class="btn btn-primary" href="{{ route('sales.print', ['id' => $sale->id]) }}" target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print bill') }}</a>
+    {{-- the bill as the client's own paper bill: Print goes to the printer, PDF downloads the file; no other Excel/PDF buttons here --}}
+    <span class="d-none" data-no-export></span>
+    <a class="btn btn-primary" href="{{ route('sales.print', ['id' => $sale->id]) }}" data-print target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print bill') }}</a>
+    <a class="btn btn-outline-soft" href="{{ route('sales.print', ['id' => $sale->id]) }}" data-pdf><x-icon name="file-pdf" class="me-1" /> PDF</a>
     @if ($sale->type === 'invoice')
-        <a class="btn btn-outline-soft" href="{{ route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']) }}" target="_blank" rel="noopener">{{ __('Delivery note') }}</a>
+        <a class="btn btn-outline-soft" href="{{ route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']) }}" data-print target="_blank" rel="noopener"><x-icon name="truck" class="me-1" /> {{ __('Delivery note') }}</a>
     @endif
     @can('sales.manage')
         @if ($sale->type === 'quotation' && $sale->status === 'open')

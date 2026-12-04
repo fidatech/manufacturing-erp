@@ -79,14 +79,25 @@ class ExportTest extends TestCase
         $this->assertStringContainsString('<v>7000.00</v>', $xml);
     }
 
-    public function test_every_list_opens_as_a_paper_and_pdf_starts_the_print_window(): void
+    public function test_every_list_opens_as_a_paper_and_pdf_makes_the_file(): void
     {
         $this->admin();
         Warehouse::create(['name' => 'Main Store', 'is_active' => true]);
 
         $this->get(route('warehouses.index', ['print' => 1]))->assertOk()
-            ->assertSee('paper-head', false)->assertSee('Main Store')->assertSee('Warehouses')->assertDontSee('app-sidebar', false)->assertDontSee('window.print(); }, 300)', false);
-        $this->get(route('warehouses.index', ['print' => 1, 'pdf' => 1]))->assertOk()->assertSee('paper-head', false)->assertSee('window.print(); }, 300)', false);
+            ->assertSee('paper-head', false)->assertSee('Main Store')->assertSee('Warehouses')->assertDontSee('app-sidebar', false)->assertDontSee('js/pdf.js', false);
+        // PDF: the same paper draws itself into a PDF file in the browser and downloads it (no print window)
+        $this->get(route('warehouses.index', ['print' => 1, 'pdf' => 1]))->assertOk()->assertSee('paper-head', false)
+            ->assertSee('js/pdf.js', false)->assertSee('data-paper', false);
+        $this->assertFileExists(public_path('js/pdf.js'));
+
+        // a sale printed or as PDF is always the client's bill design
+        $customer = $this->account('customer', 'Shaheer', 'USD');
+        $sale = \App\Models\Sale::create(['type' => 'invoice', 'number' => 'SI-9', 'date' => today_iso(), 'customer_id' => $customer->id, 'warehouse_id' => Warehouse::first()->id,
+            'currency_id' => $customer->currency_id, 'status' => 'posted']);
+        $this->get(route('sales.show', ['id' => $sale->id, 'print' => 1, 'pdf' => 1]))->assertRedirect(route('sales.print', ['id' => $sale->id, 'pdf' => 1]));
+        $this->get(route('sales.print', ['id' => $sale->id, 'pdf' => 1]))->assertOk()->assertSee('بل نمبر:')->assertSee('js/pdf.js', false);
+        $this->get(route('sales.show', ['id' => $sale->id]))->assertOk()->assertSee('data-pdf', false)->assertSee('data-print', false)->assertSee('data-no-export', false);
         foreach (['money.index', 'journal.index', 'exchange.index', 'chart', 'payroll.index'] as $list) {
             $this->get(route($list, ['print' => 1, 'pdf' => 1]))->assertOk()->assertSee('paper-head', false)->assertDontSee('app-sidebar', false);
         }

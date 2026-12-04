@@ -21,6 +21,7 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #111;padding:6p
 @media print{body{background:#fff;padding:0}.sheet{border:0;padding:0}.bar{display:none}}
 </style>
 {{ \App\Support\Fonts::style() }}
+@include('partials.pdf')
 </head>
 <body>
 @php
@@ -36,9 +37,10 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #111;padding:6p
 @endphp
 <div class="bar">
     <button type="button" onclick="window.print()">{{ __('Print') }}</button>
+    <a href="{{ request()->fullUrlWithQuery(['pdf' => 1]) }}">PDF</a>
     <a href="{{ route('sales.show', ['id' => $sale->id]) }}">{{ __('Back') }}</a>
 </div>
-<div class="sheet">
+<div class="sheet" data-paper>
     <div class="head">
         <div>
             @if ($logo)

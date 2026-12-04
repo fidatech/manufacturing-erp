@@ -19,7 +19,7 @@
 
 @section('content')
 <x-page-header :title="__('Stock card')" icon="clipboard-list" :crumbs="[[__('Stock on hand'), route('stock.index')], [$item->name]]">
-    <a class="btn btn-primary" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print') }}</a>
+    <a class="btn btn-primary" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" data-print target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print') }}</a>
 </x-page-header>
 
 <div class="stmt">

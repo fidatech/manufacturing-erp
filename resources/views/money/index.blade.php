@@ -48,7 +48,7 @@
                             @if ($entry->receiptFile)<div class="small"><a href="{{ route('money.receipt-file', ['id' => $entry->id]) }}" target="_blank" rel="noopener"><x-icon name="paperclip" /> {{ __('Receipt file') }}</a></div>@endif</td>
                         <td>@include('partials.entry-lines')</td>
                         <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-light-secondary" href="{{ route('money.receipt', ['id' => $entry->id]) }}" target="_blank" rel="noopener" title="{{ __('Print receipt') }}"><x-icon name="print" /></a>
+                            <a class="btn btn-sm btn-light-secondary" href="{{ route('money.receipt', ['id' => $entry->id]) }}" data-print target="_blank" rel="noopener" title="{{ __('Print receipt') }}"><x-icon name="print" /></a>
                             @if (! $entry->isVoid() && ! $entry->source_type)
                                 @can('money.manage')
                                     <form method="POST" action="{{ route('money.destroy', ['id' => $entry->id]) }}" class="d-inline" data-confirm="{{ __('Cancel this entry?') }}" data-confirm-text="{{ __('It stays in the day book but no longer counts.') }}" data-confirm-ok="{{ __('Cancel it') }}">

@@ -59,13 +59,15 @@ body{margin:0;padding:18px;background:#eef0f3;color:#111827;font-size:13px;-webk
 @media (max-width:600px){.paper-head{flex-direction:column;align-items:flex-start}.paper-doc{text-align:start}}
 </style>
 {{ \App\Support\Fonts::style() }}
+@include('partials.pdf', ['pdfName' => ($title ?? __('Report')).' - '.$company])
 </head>
 <body>
 <div class="paper-bar">
     <button type="button" onclick="window.print()">{{ __('Print') }}</button>
+    <a href="{{ request()->fullUrlWithQuery(['pdf' => 1]) }}">PDF</a>
     <a href="{{ request()->fullUrlWithoutQuery(['print']) }}">{{ __('Back') }}</a>
 </div>
-<div class="paper">
+<div class="paper" data-paper>
     <div class="paper-head">
         <div class="paper-brand">
             @if ($logo)
@@ -106,9 +108,5 @@ body{margin:0;padding:18px;background:#eef0f3;color:#111827;font-size:13px;-webk
         </div>
     </div>
 </div>
-@if (request()->boolean('pdf'))
-{{-- "PDF" opens the print window straight away: choose "Save as PDF" there --}}
-<script>window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });</script>
-@endif
 </body>
 </html>

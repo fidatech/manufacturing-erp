@@ -2,7 +2,7 @@
 
 @section('content')
 <x-page-header :title="$title" icon="cart-flatbed" :crumbs="[[\App\Http\Controllers\Trade\PurchaseController::names()[$purchase->type], route('purchases.index', ['type' => $purchase->type])], [$purchase->number]]">
-    <a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print') }}</a>
+    <a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" data-print target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print') }}</a>
     @can('purchases.manage')
         @if ($purchase->type === 'request' && $purchase->status === 'open')
             <a class="btn btn-outline-soft" href="{{ route('purchases.create', ['type' => 'quotation', 'from' => $purchase->id]) }}">{{ __('Turn into a quotation') }}</a>

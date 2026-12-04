@@ -40,10 +40,3 @@
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
 </IfModule>
-
-# Uploads up to 12 MB for this app only (a phone photo of a receipt is often 3 to 8 MB).
-# LiteSpeed reads these; public/.user.ini says the same for other PHP handlers.
-<IfModule LiteSpeed>
-    php_value upload_max_filesize 12M
-    php_value post_max_size 16M
-</IfModule>

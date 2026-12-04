@@ -62,14 +62,16 @@ table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px s
 @media print{body{background:#fff;padding:0}.bar{display:none}.sheet{max-width:none;padding:0}}
 </style>
 {{ \App\Support\Fonts::style() }}
+@include('partials.pdf')
 </head>
 <body>
 <div class="bar">
     <button type="button" onclick="window.print()">{{ __('Print') }}</button>
+    <a href="{{ request()->fullUrlWithQuery(['pdf' => 1]) }}">PDF</a>
     <a href="{{ route('sales.show', ['id' => $sale->id]) }}">{{ __('Back') }}</a>
     <a href="{{ route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']) }}">{{ __('Delivery note') }}</a>
 </div>
-<div class="sheet">
+<div class="sheet" data-paper>
     @if ($sale->status === 'cancelled')
         <div class="void" dir="rtl">باطل · CANCELLED</div>
     @endif

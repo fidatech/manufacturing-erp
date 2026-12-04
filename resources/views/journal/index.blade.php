@@ -2,7 +2,7 @@
 
 @section('content')
 <x-page-header :title="__('Day Book (Roznamcha)')" icon="book" :subtitle="__('Everything that was recorded, day by day.')">
-    <a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print') }}</a>
+    <a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" data-print target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print') }}</a>
     @can('journal.manage')
         <a class="btn btn-primary" href="{{ route('journal.create') }}"><x-icon name="plus" class="me-1" /> {{ __('Journal entry') }}</a>
     @endcan

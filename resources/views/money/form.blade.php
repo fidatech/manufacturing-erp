@@ -146,11 +146,15 @@
                         </div>
                         <div class="col-12 {{ $multi ? '' : 'col-md-6' }}">
                             <label class="form-label" for="f-receipt-file">{{ __('Receipt file') }}</label>
-                            <input type="file" class="form-control @error('receipt_file') is-invalid @enderror" id="f-receipt-file" name="receipt_file" accept="image/*,application/pdf,.heic,.heif">
+                            @php
+                                // the server's own limit (2 MB on fida.af): a photo is made smaller in the browser to fit it
+                                $maxBytes = min(upload_limit(), 10 * 1024 * 1024) - 64 * 1024;
+                            @endphp
+                            <input type="file" class="form-control @error('receipt_file') is-invalid @enderror" id="f-receipt-file" name="receipt_file" accept="image/*,application/pdf" data-shrink data-max-bytes="{{ $maxBytes }}" data-too-big="{{ __('This file is bigger than :size MB. Take a photo instead, or make the PDF smaller.', ['size' => round($maxBytes / 1048576, 1)]) }}">
                             @error('receipt_file')
                                 <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
-                            <div class="form-text">{{ __('A photo or scan of the paper receipt (TT slip, bank paper, bill): picture or PDF, up to 10 MB. On a phone you can take the photo directly.') }}</div>
+                            <div class="form-text">{{ __('A photo or scan of the paper receipt (TT slip, bank paper, bill), or a PDF. On a phone you can take the photo directly; a big photo is made smaller before it is sent.') }}</div>
                         </div>
                     </div>
                 </div>

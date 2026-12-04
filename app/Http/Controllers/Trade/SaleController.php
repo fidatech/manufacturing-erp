@@ -110,9 +110,14 @@ class SaleController extends Controller
         return redirect()->route('sales.show', ['id' => $sale->id])->with('success', __('Saved as :number.', ['number' => $sale->number]));
     }
 
-    public function show(Request $request): View
+    public function show(Request $request): View|RedirectResponse
     {
         Gate::authorize('sales.view');
+
+        // printing or a PDF of a sale is always its own paper (the client's bill design), never the screen as a paper
+        if ($request->boolean('print') || $request->boolean('pdf')) {
+            return redirect()->route('sales.print', ['id' => (int) $request->route('id')] + ($request->boolean('pdf') ? ['pdf' => 1] : []));
+        }
 
         $sale = $this->find($request);
 

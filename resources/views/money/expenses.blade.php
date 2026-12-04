@@ -103,7 +103,7 @@
                             <td class="text-end text-nowrap">{{ money($line->base_debit) }}</td>
                             <td>{{ $line->memo ?: $line->entry_description }}</td>
                             <td class="text-end text-nowrap no-print">
-                                <a class="btn btn-sm btn-light-secondary" href="{{ route('money.receipt', ['id' => $line->journal_entry_id]) }}" target="_blank" rel="noopener" title="{{ __('Print') }}"><x-icon name="print" /></a>
+                                <a class="btn btn-sm btn-light-secondary" href="{{ route('money.receipt', ['id' => $line->journal_entry_id]) }}" data-print target="_blank" rel="noopener" title="{{ __('Print') }}"><x-icon name="print" /></a>
                                 @if (! $void)
                                     @can('money.manage')
                                         <form method="POST" action="{{ route('money.destroy', ['id' => $line->journal_entry_id]) }}" class="d-inline" data-confirm="{{ __('Cancel this entry?') }}" data-confirm-text="{{ __('It stays in the day book but no longer counts.') }}" data-confirm-ok="{{ __('Cancel it') }}">

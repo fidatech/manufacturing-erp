@@ -44,7 +44,7 @@
                         <td class="text-end text-nowrap fw-semibold">{{ money($exchange->buy_amount, $exchange->buyAccount->currency->code) }}</td>
                         <td>{{ $exchange->description }}</td>
                         <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-light-secondary" href="{{ route('exchange.print', ['id' => $exchange->id]) }}" target="_blank" rel="noopener" title="{{ __('Print receipt') }}"><x-icon name="print" /> <span class="d-none d-xl-inline">{{ __('Receipt') }}</span></a>
+                            <a class="btn btn-sm btn-light-secondary" href="{{ route('exchange.print', ['id' => $exchange->id]) }}" data-print target="_blank" rel="noopener" title="{{ __('Print receipt') }}"><x-icon name="print" /> <span class="d-none d-xl-inline">{{ __('Receipt') }}</span></a>
                             @can('money.manage')
                                 <a class="btn btn-sm btn-light-secondary" href="{{ route('exchange.edit', ['id' => $exchange->id]) }}" title="{{ __('Edit') }}"><x-icon name="pen" /> <span class="d-none d-xl-inline">{{ __('Edit') }}</span></a>
                                 <form method="POST" action="{{ route('exchange.destroy', ['id' => $exchange->id]) }}" class="d-inline" data-confirm="{{ __('Delete this exchange? The money goes back to where it was.') }}" data-confirm-ok="{{ __('Delete') }}">

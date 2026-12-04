@@ -50,7 +50,7 @@
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
             <h5 class="card-title">{{ qty($qty) }} × {{ $recipe->item->label() }}</h5>
             <div class="d-flex gap-2">
-                <a class="btn btn-sm btn-outline-soft" href="{{ route('production.materials', ['recipe' => $recipe->id, 'qty' => $qty, 'warehouse' => $warehouseId, 'print' => 1, 'pdf' => 1]) }}" target="_blank" rel="noopener"><x-icon name="file-pdf" class="me-1" /> {{ __('Materials PDF') }}</a>
+                <a class="btn btn-sm btn-outline-soft" href="{{ route('production.materials', ['recipe' => $recipe->id, 'qty' => $qty, 'warehouse' => $warehouseId, 'print' => 1, 'pdf' => 1]) }}" data-pdf><x-icon name="file-pdf" class="me-1" /> {{ __('Materials PDF') }}</a>
                 <a class="btn btn-sm btn-outline-soft" href="{{ route('production.materials', ['recipe' => $recipe->id, 'qty' => $qty, 'warehouse' => $warehouseId, 'export' => 'xlsx']) }}"><x-icon name="file-excel" class="me-1" /> {{ __('Materials Excel') }}</a>
             </div>
         </div>

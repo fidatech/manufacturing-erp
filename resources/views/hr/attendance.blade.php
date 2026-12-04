@@ -21,7 +21,7 @@
 <x-page-header :title="__('Attendance')" icon="calendar-check" :subtitle="__('One sheet for each month: the days every employee was present, absent, on leave, and the holidays.')">
     @unless ($employees->isEmpty())
         <a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['month' => $period, 'export' => 'xlsx']) }}"><x-icon name="file-excel" class="me-1" /> Excel</a>
-        <a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['month' => $period, 'print' => 1, 'pdf' => 1]) }}" target="_blank" rel="noopener"><x-icon name="file-pdf" class="me-1" /> PDF</a>
+        <a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['month' => $period, 'print' => 1, 'pdf' => 1]) }}" data-pdf><x-icon name="file-pdf" class="me-1" /> PDF</a>
     @endunless
 </x-page-header>
 

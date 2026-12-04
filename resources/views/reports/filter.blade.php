@@ -24,7 +24,7 @@
             </div>
         @endif
         <div class="col-auto"><button class="btn btn-primary" type="submit">{{ __('Show') }}</button></div>
-        <div class="col-auto ms-auto"><a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print') }}</a></div>
+        <div class="col-auto ms-auto"><a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" data-print target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print') }}</a></div>
     </form>
     <div class="report-strip no-print">
         <span class="badge-soft primary"><x-icon name="calendar-days" class="me-1" />{{ $reportPeriod }}</span>

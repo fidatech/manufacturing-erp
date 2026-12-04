@@ -43,13 +43,15 @@ td{padding:8px 10px;border-bottom:1px solid #e5e7eb}
 @media print{body{background:#fff;padding:0}.sheet{border:0;border-radius:0;padding:0;max-width:none}.bar{display:none}}
 </style>
 {{ \App\Support\Fonts::style() }}
+@include('partials.pdf')
 </head>
 <body>
 <div class="bar">
     <button type="button" onclick="window.print()">{{ __('Print') }}</button>
+    <a href="{{ request()->fullUrlWithQuery(['pdf' => 1]) }}">PDF</a>
     <a href="{{ route('money.index') }}">{{ __('Back') }}</a>
 </div>
-<div class="sheet">
+<div class="sheet" data-paper>
     <div class="head">
         @if ($logo)
             <img src="{{ $logo }}" alt="">
