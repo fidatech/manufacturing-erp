@@ -299,6 +299,13 @@ class AccountController extends CrudController
         return $columns;
     }
 
+    protected function columnAccess(): array
+    {
+        $screen = \App\Support\Access::accountScreen($this->type()->key);
+
+        return ['Balance' => $screen.'.balance', 'Monthly salary' => 'employee.salary'];
+    }
+
     private function balanceOf(Account $account): string
     {
         $this->balances ??= Ledger::balances();

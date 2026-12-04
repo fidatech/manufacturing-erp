@@ -43,6 +43,13 @@ class UserController extends CrudController
             ['name' => 'calendar', 'label' => 'Calendar', 'type' => 'select', 'default' => 'gregorian',
                 'options' => ['gregorian' => __('Gregorian (27/10/2026)'), 'shamsi' => __('Solar Hijri (1405/08/05)')], 'rules' => ['required', 'in:gregorian,shamsi']],
             ['name' => 'is_active', 'label' => 'May sign in', 'type' => 'checkbox', 'default' => true],
+            // permissions for this person only, on top of the role
+            ['name' => 'permissions', 'label' => 'Extra permissions for this user', 'type' => 'permissions', 'virtual' => true, 'col' => 12,
+                'section' => 'Extra permissions for this user',
+                'section_help' => 'Usually the role is enough. Tick more here to give this one person something their role does not have.',
+                'granted' => $record ? $record->getDirectPermissions()->pluck('name')->all() : [],
+                'inherited' => $record ? $record->getPermissionsViaRoles()->pluck('name')->unique()->values()->all() : [],
+                'rules' => ['nullable', 'array']],
         ];
     }
 
@@ -70,6 +77,10 @@ class UserController extends CrudController
     {
         $keepAdmin = $record->is($request->user()) && $record->isAdmin();
         $record->syncRoles([$keepAdmin ? User::ADMIN_ROLE : $virtual['role']]);
+        // only real permission names; the ones the role gives already are not kept twice
+        $fromRole = $record->fresh()->getPermissionsViaRoles()->pluck('name')->all();
+        $record->syncPermissions(array_values(array_diff(array_intersect((array) ($virtual['permissions'] ?? []), Permissions::all()), $fromRole)));
+        \App\Support\Access::forget();
     }
 
     protected function deleteProblem(Model $record): ?string

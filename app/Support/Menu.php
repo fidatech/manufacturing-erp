@@ -112,6 +112,11 @@ class Menu
 
     private static function allowed(User $user, array $item): bool
     {
+        // an entry with an address is shown when its page may be opened (App\Support\Access)
+        if (! empty($item['route'])) {
+            return \App\Support\Access::allowsUrl($user, self::url($item));
+        }
+
         return empty($item['can']) || $user->can($item['can']);
     }
 }

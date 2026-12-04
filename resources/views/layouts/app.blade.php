@@ -7,7 +7,7 @@
 <head>
     @include('partials.head')
 </head>
-<body>
+<body @if (! \App\Support\Access::allowsUrl(auth()->user(), request()->fullUrlWithQuery(['print' => 1]))) data-no-print @endif>
 <div class="app-wrapper">
     @include('partials.sidebar')
     <div class="app-main">

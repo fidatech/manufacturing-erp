@@ -126,12 +126,19 @@ abstract class CrudController extends Controller
         return view('crud.index', $this->shared() + [
             'rows' => $rows,
             'columns' => $this->columns(),
+            'columnCan' => $this->columnAccess(),
             'term' => $term,
             'filters' => $this->filters($request),
             'canManage' => $request->user()->can($this->permission.'.manage'),
             'links' => fn (Model $record) => $this->rowLinks($record),
             'editable' => fn (Model $record) => $this->canEdit($record),
         ]);
+    }
+
+    /** Columns that need their own permission: [column label => 'customer.balance']. The others need only "view". */
+    protected function columnAccess(): array
+    {
+        return [];
     }
 
     /**

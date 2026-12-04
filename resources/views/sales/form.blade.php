@@ -32,7 +32,7 @@
                     <select class="form-select" id="f-customer" name="customer_id" {{ quick_add('accounts', __('New customer'), 'accounts.create', ['type' => 'customer']) }} required data-search data-party>
                         <option value="">{{ __('Choose…') }}</option>
                         @foreach ($customers as $customer)
-                            <option value="{{ $customer->id }}" data-cur="{{ $customer->currency->code }}" data-balance="{{ $balances[$customer->id] ?? '0.00' }}" @selected((string) old('customer_id', $from?->customer_id ?? request('customer')) === (string) $customer->id)>{{ $customer->party_code ? $customer->party_code.' · ' : '' }}{{ $customer->name }}{{ $customer->company ? ' · '.$customer->company : '' }} ({{ $customer->currency->code }})</option>
+                            <option value="{{ $customer->id }}" data-cur="{{ $customer->currency->code }}" @if (is_array($balances)) data-balance="{{ $balances[$customer->id] ?? '0.00' }}" @endif @selected((string) old('customer_id', $from?->customer_id ?? request('customer')) === (string) $customer->id)>{{ $customer->party_code ? $customer->party_code.' · ' : '' }}{{ $customer->name }}{{ $customer->company ? ' · '.$customer->company : '' }} ({{ $customer->currency->code }})</option>
                         @endforeach
                     </select>
                     <div class="form-text">{{ __('Prices are in the currency of the customer\'s account.') }}</div>
@@ -93,8 +93,8 @@
                         {{-- the bottom of the printed bill, worked out as you type --}}
                         <div class="bill-sum" data-bill-sum>
                             <div><span>{{ __('Received now') }} <span dir="rtl">رسید</span></span><span><span data-bill-paid>0.00</span> <span data-party-cur></span></span></div>
-                            <div><span>{{ __('Old balance') }} <span dir="rtl">باقی مانده</span></span><span><span data-bill-old>0.00</span> <span data-party-cur></span></span></div>
-                            <div class="bill-grand"><span>{{ __('Grand total') }} <span dir="rtl">مجموع کل</span></span><span><span data-bill-grand>0.00</span> <span data-party-cur></span></span></div>
+                            <div data-can="customer.balance"><span>{{ __('Old balance') }} <span dir="rtl">باقی مانده</span></span><span><span data-bill-old>0.00</span> <span data-party-cur></span></span></div>
+                            <div class="bill-grand" data-can="customer.balance"><span>{{ __('Grand total') }} <span dir="rtl">مجموع کل</span></span><span><span data-bill-grand>0.00</span> <span data-party-cur></span></span></div>
                             <div class="form-text">{{ __('Grand total = total − received + old balance: what the customer owes after this bill.') }}</div>
                         </div>
                     @endif

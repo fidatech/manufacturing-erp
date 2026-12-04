@@ -49,7 +49,7 @@
                 <thead>
                     <tr>
                         @foreach (array_keys($columns) as $label)
-                            <th>{{ __($label) }}</th>
+                            <th @if (isset($columnCan[$label])) data-can="{{ $columnCan[$label] }}" @endif>{{ __($label) }}</th>
                         @endforeach
                         <th class="text-end no-print">{{ __('Actions') }}</th>
                     </tr>
@@ -57,8 +57,8 @@
                 <tbody>
                     @foreach ($rows as $row)
                         <tr>
-                            @foreach ($columns as $column)
-                                <td>{{ $column($row) }}</td>
+                            @foreach ($columns as $label => $column)
+                                <td @if (isset($columnCan[$label])) data-can="{{ $columnCan[$label] }}" @endif>{{ $column($row) }}</td>
                             @endforeach
                             <td class="text-end text-nowrap">
                                 @foreach ($links($row) as $link)

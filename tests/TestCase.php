@@ -28,7 +28,13 @@ abstract class TestCase extends BaseTestCase
     {
         Permissions::sync();
         $role = Role::findOrCreate('Test role '.md5(implode(',', $permissions)), 'web');
-        $role->syncPermissions($permissions);
+        // old module switches (sales.view, money.manage) stand for all their screen permissions
+        $names = [];
+        foreach ($permissions as $permission) {
+            $names = array_merge($names, preg_match('/^[a-z]+\.(view|manage)$/', $permission) && array_key_exists(explode('.', $permission)[0], config('permissions'))
+                ? Permissions::fromModules([$permission]) : [$permission]);
+        }
+        $role->syncPermissions(array_values(array_unique($names)));
         $user = User::factory()->create();
         $user->assignRole($role);
         $this->actingAs($user);

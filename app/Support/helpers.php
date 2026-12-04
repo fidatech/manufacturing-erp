@@ -112,11 +112,12 @@ if (! function_exists('quick_add')) {
      */
     function quick_add(string $permission, string $title, string $route, array $params = []): \Illuminate\Support\HtmlString
     {
-        if (! auth()->user()?->can($permission.'.manage')) {
+        $url = route($route, $params);
+        if (! \App\Support\Access::allowsUrl(auth()->user(), $url)) {
             return new \Illuminate\Support\HtmlString('');
         }
 
-        return new \Illuminate\Support\HtmlString('data-quick-add="'.e(route($route, $params)).'" data-quick-title="'.e($title).'"');
+        return new \Illuminate\Support\HtmlString('data-quick-add="'.e($url).'" data-quick-title="'.e($title).'"');
     }
 }
 

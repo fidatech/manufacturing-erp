@@ -53,10 +53,12 @@ class SeederTest extends TestCase
         $this->assertTrue(Lookup::where('type', 'designation')->where('parent_id', $finance->id)->where('name', 'Accountant')->exists());
 
         $accountant = Role::findByName('Accountant', 'web');
-        $this->assertTrue($accountant->hasPermissionTo('money.manage'));
-        $this->assertFalse($accountant->hasPermissionTo('users.manage'));
-        $this->assertTrue(Role::findByName('Viewer', 'web')->hasPermissionTo('sales.view'));
-        $this->assertFalse(Role::findByName('Viewer', 'web')->hasPermissionTo('sales.manage'));
+        $this->assertTrue($accountant->hasPermissionTo('money_in.create'));
+        $this->assertTrue($accountant->hasPermissionTo('customer.balance'));
+        $this->assertFalse($accountant->hasPermissionTo('role.edit'));
+        $this->assertFalse($accountant->hasPermissionTo('user.create'));
+        $this->assertTrue(Role::findByName('Viewer', 'web')->hasPermissionTo('sale_invoice.view'));
+        $this->assertFalse(Role::findByName('Viewer', 'web')->hasPermissionTo('sale_invoice.create'));
 
         // a second run adds nothing and does not reset a changed password
         $admin->update(['password' => 'changed-by-the-owner']);

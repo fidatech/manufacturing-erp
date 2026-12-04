@@ -19,7 +19,9 @@
     $col = (int) ($field['col'] ?? 6);
 @endphp
 <div class="col-12 col-md-{{ $col >= 8 ? 12 : 6 }} col-lg-{{ $col }}">
-    @if ($type === 'currencies')
+    @if ($type === 'permissions')
+        @include('admin.permissions-matrix', ['granted' => $field['granted'] ?? [], 'inherited' => $field['inherited'] ?? []])
+    @elseif ($type === 'currencies')
         @unless (! empty($field['section']))
             <label class="form-label">{{ __($field['label']) }} <span class="text-danger">*</span></label>
         @endunless

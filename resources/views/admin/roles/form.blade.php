@@ -19,21 +19,9 @@
                 <div class="form-text">{{ __('For example: Accountant, Storekeeper, Salesman') }}</div>
             </div>
         </div>
-        <table class="table w-100 keep-table">
-            <thead><tr><th>{{ __('What this role may do') }}</th><th class="text-center">{{ __('See') }}</th><th class="text-center">{{ __('Add and change') }}</th></tr></thead>
-            <tbody>
-                @foreach ($modules as $module => $label)
-                    <tr>
-                        <td>{{ __($label) }}</td>
-                        @foreach (['view', 'manage'] as $level)
-                            <td class="text-center">
-                                <input class="form-check-input" type="checkbox" name="permissions[]" value="{{ $module }}.{{ $level }}" aria-label="{{ __($label) }} {{ $level }}" @checked(in_array("$module.$level", old('permissions', $granted), true))>
-                            </td>
-                        @endforeach
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+        <h5 class="mb-1">{{ __('What this role may do') }}</h5>
+        <p class="text-muted small mb-3">{{ __('Each screen has its own switches. View opens the screen and shows its list and totals; Add, Edit, Delete and Print (with PDF and Excel) show their buttons only when they are on. Buttons, links and totals that are off are not even sent to the person\'s browser.') }}</p>
+        @include('admin.permissions-matrix', ['granted' => $granted, 'copyFrom' => $copyFrom ?? []])
     </div>
     <div class="card-footer d-flex gap-2 justify-content-end">
         <a class="btn btn-light-secondary" href="{{ route('roles.index') }}">{{ __('Cancel') }}</a>

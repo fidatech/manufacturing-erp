@@ -101,6 +101,11 @@ class ItemController extends CrudController
         return $fields;
     }
 
+    protected function columnAccess(): array
+    {
+        return ['Average cost' => (request()->route('type') === 'raw' ? 'raw' : 'product').'.cost'];
+    }
+
     protected function columns(): array
     {
         $base = Rates::base()->code;

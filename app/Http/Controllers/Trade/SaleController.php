@@ -64,7 +64,8 @@ class SaleController extends Controller
             'from' => $from,
             'customers' => $customers = Account::ofType('customer')->active()->with('currency')->orderBy('name')->get(),
             // what each customer owes now (their own currency): the bill's "باقی مانده"
-            'balances' => collect(\App\Services\Ledger::balances($customers->pluck('id')->all()))->map(fn ($b) => $b['own'])->all(),
+            'balances' => \App\Support\Access::has($request->user(), 'customer.balance')
+                ? collect(\App\Services\Ledger::balances($customers->pluck('id')->all()))->map(fn ($b) => $b['own'])->all() : null,
             'warehouses' => Warehouse::where('is_active', true)->orderBy('name')->get(),
             'items' => Item::where('is_active', true)->with('unit')->orderBy('type')->orderBy('name')->get(),
             'moneyAccounts' => Account::money()->active()->with('currency')->orderBy('name')->get(),

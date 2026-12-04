@@ -431,7 +431,7 @@ out.classList.toggle('text-danger', number('present') + number('absent') + numbe
 (function () {
 var main = $('.app-content');
 var header = main ? $('.page-header', main) : null;
-if (!header || $('[data-no-export]', main)) return;
+if (!header || $('[data-no-export]', main) || document.body.hasAttribute('data-no-print')) return;
 var tables = $$('table.table', main).filter(function (table) {
 return !table.hasAttribute('data-rows') && !table.classList.contains('dash-table') && !table.closest('form[method="POST"], form[method="post"]') && $('tbody tr td', table);
 });
@@ -460,6 +460,74 @@ pdf.setAttribute('data-pdf', '');
 group.appendChild(pdf);
 actions.insertBefore(group, actions.firstChild);
 })();
+$$('[data-perm-matrix]').forEach(function (grid) {
+var boxes = function (scope) { return $$('input[name="permissions[]"]:not(:disabled)', scope); };
+var count = function () {
+var on = $('[data-perm-on]', grid);
+if (on) on.textContent = $$('input[name="permissions[]"]:checked', grid).length;
+$$('[data-perm-row]', grid).forEach(function (row) {
+var all = boxes(row);
+var head = $('[data-perm-row-all]', row);
+if (head) { head.checked = all.length > 0 && all.every(function (b) { return b.checked; }); head.indeterminate = !head.checked && all.some(function (b) { return b.checked; }); }
+});
+$$('[data-perm-group]', grid).forEach(function (group) {
+var all = boxes(group);
+var ticked = all.filter(function (b) { return b.checked; }).length;
+var head = $('[data-perm-group-all]', group);
+if (head) { head.checked = all.length > 0 && ticked === all.length; head.indeterminate = ticked > 0 && ticked < all.length; }
+var label = $('[data-perm-group-count]', group);
+if (label) label.textContent = ticked + ' / ' + all.length;
+$$('[data-perm-col]', group).forEach(function (col) {
+var inCol = all.filter(function (b) { return b.getAttribute('data-perm') === col.getAttribute('data-perm-col'); });
+col.checked = inCol.length > 0 && inCol.every(function (b) { return b.checked; });
+col.indeterminate = !col.checked && inCol.some(function (b) { return b.checked; });
+});
+});
+};
+var follow = function (box) {
+var row = box.closest('[data-perm-row]');
+if (!row) return;
+var view = $('input[data-perm="view"]', row);
+if (box.checked && view && box !== view && !view.disabled) view.checked = true;
+if (!box.checked && box === view) boxes(row).forEach(function (b) { b.checked = false; });
+};
+grid.addEventListener('change', function (e) {
+var t = e.target;
+if (t.matches('input[name="permissions[]"]')) { follow(t); }
+else if (t.matches('[data-perm-row-all]')) { boxes(t.closest('[data-perm-row]')).forEach(function (b) { b.checked = t.checked; }); }
+else if (t.matches('[data-perm-group-all]')) { boxes(t.closest('[data-perm-group]')).forEach(function (b) { b.checked = t.checked; }); }
+else if (t.matches('[data-perm-col]')) {
+var group = t.closest('[data-perm-group]');
+boxes(group).filter(function (b) { return b.getAttribute('data-perm') === t.getAttribute('data-perm-col'); }).forEach(function (b) { b.checked = t.checked; follow(b); });
+} else if (t.matches('[data-perm-copy]') && t.value) {
+var list = JSON.parse(t.value);
+boxes(grid).forEach(function (b) { b.checked = list.indexOf(b.value) >= 0; });
+t.value = '';
+}
+count();
+});
+grid.addEventListener('click', function (e) {
+var all = e.target.closest('[data-perm-all]');
+if (!all) return;
+var on = all.getAttribute('data-perm-all') === '1';
+boxes(grid).forEach(function (b) { b.checked = on; });
+count();
+});
+var find = $('[data-perm-find]', grid);
+if (find) find.addEventListener('input', function () {
+var term = find.value.trim().toLowerCase();
+$$('[data-perm-group]', grid).forEach(function (group) {
+var any = false;
+$$('[data-perm-row]', group).forEach(function (row) {
+var show = !term || row.getAttribute('data-perm-text').indexOf(term) >= 0;
+row.classList.toggle('is-hidden', !show);
+any = any || show;
+});
+group.classList.toggle('is-hidden', !any);
+});
+});
+count();
+});
 document.addEventListener('change', function (e) {
 var input = e.target;
 if (!input.matches || !input.matches('input[type="file"][data-shrink]') || !input.files || !input.files[0]) return;

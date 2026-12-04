@@ -40,13 +40,12 @@ class RoleSeeder extends Seeder
             }
             $permissions = [];
             foreach ($modules['manage'] as $module) {
-                $permissions[] = $module.'.view';
-                $permissions[] = $module.'.manage';
+                $permissions = array_merge($permissions, Permissions::fromModules([$module => 'manage']));
             }
             foreach ($modules['view'] as $module) {
-                $permissions[] = $module.'.view';
+                $permissions = array_merge($permissions, Permissions::fromModules([$module => 'view']));
             }
-            Role::create(['name' => $name, 'guard_name' => 'web'])->syncPermissions(array_values(array_intersect($permissions, $known)));
+            Role::create(['name' => $name, 'guard_name' => 'web'])->syncPermissions(array_values(array_intersect(array_unique($permissions), $known)));
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

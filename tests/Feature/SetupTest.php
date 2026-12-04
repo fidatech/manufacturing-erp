@@ -92,9 +92,11 @@ class SetupTest extends TestCase
     {
         $this->admin();
 
-        $this->post(route('roles.store'), ['name' => 'Storekeeper', 'permissions' => ['inventory.view', 'inventory.manage']])->assertRedirect(route('roles.index'));
+        $this->get(route('roles.create'))->assertOk()->assertSee('data-perm-matrix', false)->assertSee('Transfers between warehouses')->assertSee('Print, PDF, Excel');
+        $this->post(route('roles.store'), ['name' => 'Storekeeper', 'permissions' => ['stock.view', 'stock_transfer.view', 'stock_transfer.create']])->assertRedirect(route('roles.index'));
         $role = Role::where('name', 'Storekeeper')->firstOrFail();
-        $this->assertTrue($role->hasPermissionTo('inventory.manage'));
+        $this->assertTrue($role->hasPermissionTo('stock_transfer.create'));
+        $this->post(route('roles.store'), ['name' => 'Odd', 'permissions' => ['inventory.manage']])->assertSessionHasErrors('permissions.0');
 
         $this->post(route('users.store'), [
             'name' => 'Store Keeper', 'email' => 'store@example.com', 'password' => 'a-long-password',

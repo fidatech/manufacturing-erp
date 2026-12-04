@@ -32,7 +32,6 @@ class RoleController extends Controller
 
         return view('admin.permissions', [
             'roles' => $roles,
-            'modules' => config('permissions'),
             'granted' => $roles->mapWithKeys(fn (Role $role) => [$role->id => $role->permissions->pluck('name')->all()])->all(),
         ]);
     }
@@ -42,7 +41,7 @@ class RoleController extends Controller
         Gate::authorize('users.manage');
         Permissions::sync();
 
-        return view('admin.roles.form', ['role' => null, 'granted' => [], 'modules' => config('permissions')]);
+        return view('admin.roles.form', ['role' => null, 'granted' => [], 'copyFrom' => self::copyFrom(null)]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -53,6 +52,7 @@ class RoleController extends Controller
         $data = $this->validated($request, null);
         $role = Role::create(['name' => $data['name'], 'guard_name' => 'web']);
         $role->syncPermissions($data['permissions'] ?? []);
+        \App\Support\Access::forget();
         audit('created', $role, 'Role '.$role->name);
 
         return redirect()->route('roles.index')->with('success', __('Role saved.'));
@@ -64,7 +64,7 @@ class RoleController extends Controller
         Permissions::sync();
         $role = $this->editable($request);
 
-        return view('admin.roles.form', ['role' => $role, 'granted' => $role->permissions->pluck('name')->all(), 'modules' => config('permissions')]);
+        return view('admin.roles.form', ['role' => $role, 'granted' => $role->permissions->pluck('name')->all(), 'copyFrom' => self::copyFrom($role)]);
     }
 
     public function update(Request $request): RedirectResponse
@@ -75,6 +75,7 @@ class RoleController extends Controller
         $data = $this->validated($request, $role);
         $role->update(['name' => $data['name']]);
         $role->syncPermissions($data['permissions'] ?? []);
+        \App\Support\Access::forget();
         audit('updated', $role, 'Role '.$role->name);
 
         return redirect()->route('roles.index')->with('success', __('Role saved.'));
@@ -94,6 +95,15 @@ class RoleController extends Controller
         return redirect()->route('roles.index')->with('success', __('Role deleted.'));
     }
 
+    /** [role name => its permissions] to start a role from another one */
+    public static function copyFrom(?Role $except): array
+    {
+        return Role::with('permissions')->orderBy('name')->get()
+            ->reject(fn (Role $role) => $role->id === $except?->id)
+            ->mapWithKeys(fn (Role $role) => [$role->name => $role->name === User::ADMIN_ROLE ? Permissions::all() : $role->permissions->pluck('name')->all()])
+            ->all();
+    }
+
     private function editable(Request $request): Role
     {
         $role = Role::findOrFail($request->route('id'));
@@ -106,7 +116,7 @@ class RoleController extends Controller
     {
         return $request->validate([
             'name' => ['required', 'string', 'max:100', Rule::unique('roles')->ignore($role?->id)],
-            'permissions' => ['array'],
+            'permissions' => ['nullable', 'array'],
             'permissions.*' => [Rule::in(Permissions::all())],
         ]);
     }

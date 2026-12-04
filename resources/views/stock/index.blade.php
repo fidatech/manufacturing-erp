@@ -48,21 +48,21 @@
         </form>
 
         <table class="table table-hover w-100">
-            <thead><tr><th>{{ __('Item') }}</th><th>{{ __('Kind') }}</th><th class="text-end">{{ __('In stock') }}</th><th class="text-end">{{ __('Average cost') }}</th><th class="text-end">{{ __('Worth (:base)', ['base' => $base]) }}</th><th class="text-end no-print">{{ __('Actions') }}</th></tr></thead>
+            <thead><tr><th>{{ __('Item') }}</th><th>{{ __('Kind') }}</th><th class="text-end">{{ __('In stock') }}</th><th class="text-end" data-can="stock.value">{{ __('Average cost') }}</th><th class="text-end" data-can="stock.value">{{ __('Worth (:base)', ['base' => $base]) }}</th><th class="text-end no-print">{{ __('Actions') }}</th></tr></thead>
             <tbody>
                 @forelse ($rows as $row)
                     <tr>
                         <td>{{ $row['item']->label() }}@if ($row['low']) <span class="badge-soft danger">{{ __('Low') }}</span>@endif</td>
                         <td>{{ $row['item']->type === 'raw' ? __('Raw material') : __('Product') }}{{ $row['item']->category ? ' · '.$row['item']->category->name : '' }}</td>
                         <td class="text-end text-nowrap fw-semibold">{{ qty($row['qty']) }} {{ $row['item']->unit->symbol ?: $row['item']->unit->name }}</td>
-                        <td class="text-end text-nowrap">{{ \App\Support\Num::format($row['item']->avg_cost, 4, true) }}</td>
-                        <td class="text-end text-nowrap">{{ money($row['value']) }}</td>
+                        <td class="text-end text-nowrap" data-can="stock.value">{{ \App\Support\Num::format($row['item']->avg_cost, 4, true) }}</td>
+                        <td class="text-end text-nowrap" data-can="stock.value">{{ money($row['value']) }}</td>
                         <td class="text-end no-print"><a class="btn btn-sm btn-light-secondary" href="{{ route('stock.card', ['id' => $row['item']->id]) }}">{{ __('Stock card') }}</a></td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="text-center text-muted py-4">{{ __('Nothing found') }}</td></tr>
                 @endforelse
-                <tr class="fw-bold"><td colspan="4">{{ __('Total') }}</td><td class="text-end text-nowrap">{{ money($value, $base) }}</td><td class="no-print"></td></tr>
+                <tr class="fw-bold" data-can="stock.value"><td colspan="4">{{ __('Total') }}</td><td class="text-end text-nowrap">{{ money($value, $base) }}</td><td class="no-print"></td></tr>
             </tbody>
         </table>
     </div>
