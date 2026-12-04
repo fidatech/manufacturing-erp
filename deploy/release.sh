@@ -96,6 +96,14 @@ general_seeders() {
     done
 }
 
+# a site that was set up before these deploy scripts (it already has users) is treated as seeded:
+# no second administrator, no demo login; its own data stays as it is
+if [ ! -f storage/app/.seeded ] && [ "$FRESH" != 1 ] \
+    && [ "$("$PHP_BIN" artisan tinker --execute='echo \App\Models\User::count();' 2>/dev/null | tail -1)" -gt 0 ] 2>/dev/null; then
+    echo "${DOMAIN} already has users: set up before, so no administrator is added."
+    touch storage/app/.seeded
+fi
+
 if [ ! -f storage/app/.seeded ]; then
     if [ -z "$CLIENT" ]; then
         # the demo: the seeded default login, which is written in the (public) repository

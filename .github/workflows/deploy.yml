@@ -2,7 +2,7 @@ name: deploy
 
 # Every push to the development branch goes live on both sites, the demo first:
 #   karkhana.fida.af  the demo (starter records and the demo login)
-#   kanozay.fida.af   Kanozay Foods, the real client (its own data and administrator)
+#   kanozay.fida.af   (~/kanozay.fida.af) Kanozay Foods, the real client (its own data and administrator)
 # Kanozay is deployed only when the demo deploy worked.
 # "Run workflow" by hand can also rebuild a site's database from scratch (while Kanozay is still testing).
 
@@ -31,7 +31,7 @@ jobs:
     uses: ./.github/workflows/deploy-site.yml
     secrets: inherit
     with:
-      app_path: kanozay
+      app_path: kanozay.fida.af   # the folder the subdomain already serves
       domain: kanozay.fida.af
       client: kanozay
       fresh: ${{ inputs.fresh == 'kanozay' || inputs.fresh == 'both' }}
