@@ -1,11 +1,21 @@
 #!/usr/bin/env bash
-# Runs on the cPanel server, called by .github/workflows/deploy.yml.
-# Touches only: the app folder (~/karkhana), the subdomain karkhana.fida.af, the MySQL database and user
-# <prefix>karkhana, this app's own cron line, and the PHP version of karkhana.fida.af. Nothing else.
+# Runs on the cPanel server, called by .github/workflows/deploy-site.yml, once for every site.
+# Touches only: the app folder (~/<name>), its subdomain, the MySQL database and user <prefix><name>,
+# this app's own cron line, and the PHP version of its subdomain. Nothing else.
+#
+#   APP_DIR      the app folder, e.g. ~/kanozay (its name is also the database name)
+#   DOMAIN       e.g. kanozay.fida.af
+#   CLIENT       empty for the demo; a client's name (kanozay) loads that client's data from
+#                <APP_DIR>/database/seeders/Clients/data/<client>.php, which is copied there by hand once
+#   ADMIN_NAME, ADMIN_EMAIL   the client site's administrator (made on the first deploy, random password)
+#   FRESH=1      drop every table and build the database again (only while a client is still testing)
 set -euo pipefail
 
 APP_DIR="${APP_DIR:-$HOME/karkhana}"
 DOMAIN="${DOMAIN:-karkhana.fida.af}"
+CLIENT="${CLIENT:-}"
+FRESH="${FRESH:-0}"
+SITE_NAME="$(basename "$APP_DIR" | tr -c 'a-zA-Z0-9_\n' '_')"
 RELEASE="${APP_DIR}/.deploy/release.tgz"
 SUB="${DOMAIN%%.*}"; ROOT="${DOMAIN#*.}"
 HAS_UAPI=0; command -v uapi >/dev/null 2>&1 && HAS_UAPI=1
@@ -49,7 +59,7 @@ if [ ! -f .env ]; then
     FIRST=1
     [ "$HAS_UAPI" = 1 ] || { echo "::error::No .env and no cPanel uapi to create the database. Create ${APP_DIR}/.env by hand."; exit 1; }
     PREFIX="$(uapi_json Mysql get_restrictions | "$PHP_BIN" -r '$d=json_decode(stream_get_contents(STDIN),true); echo $d["result"]["data"]["prefix"]??"";')"
-    DB="${PREFIX}karkhana"
+    DB="${PREFIX}${SITE_NAME}"
     DBPASS="$("$PHP_BIN" -r 'echo "Kk9-".bin2hex(random_bytes(14));')"
     uapi_json Mysql create_database name="$DB" | uapi_ok
     uapi_json Mysql create_user name="$DB" password="$DBPASS" | uapi_ok
@@ -71,18 +81,55 @@ if [ ! -f .env ]; then
 fi
 
 "$PHP_BIN" artisan config:clear >/dev/null
-"$PHP_BIN" artisan migrate --force
-
-if [ "$FIRST" = 1 ] || [ ! -f storage/app/.seeded ]; then
-    "$PHP_BIN" artisan db:seed --force
-    echo "Administrator: the seeded default login (admin@gmail.com)."
-    touch storage/app/.seeded
+if [ "$FRESH" = 1 ]; then
+    echo "FRESH=1: dropping every table of ${DOMAIN} and building the database again."
+    "$PHP_BIN" artisan migrate:fresh --force
+    rm -f storage/app/.seeded
 else
-    # later deploys: the starting records again (each seeder leaves existing rows alone), except the administrator
+    "$PHP_BIN" artisan migrate --force
+fi
+
+# the starting records every company needs, except the default administrator (each seeder leaves existing rows alone)
+general_seeders() {
     for cls in $(grep -oE '[A-Za-z]+Seeder::class' database/seeders/DatabaseSeeder.php | sed 's/::class//' | grep -vx UserSeeder); do
         "$PHP_BIN" artisan db:seed --class="Database\\Seeders\\$cls" --force >/dev/null
     done
+}
+
+if [ ! -f storage/app/.seeded ]; then
+    if [ -z "$CLIENT" ]; then
+        # the demo: the seeded default login, which is written in the (public) repository
+        "$PHP_BIN" artisan db:seed --force
+        echo "Demo administrator: the seeded default login (admin@gmail.com)."
+    else
+        # a client: never the public default login; its own administrator with a random password
+        general_seeders
+        A_EMAIL="${ADMIN_EMAIL:-admin@${DOMAIN}}"
+        A_PASS="$("$PHP_BIN" -r 'echo bin2hex(random_bytes(9));')"
+        OUT="$(ADMIN_PASSWORD="$A_PASS" "$PHP_BIN" artisan app:create-admin --name="${ADMIN_NAME:-Administrator}" --email="$A_EMAIL" --if-missing)"
+        echo "$OUT"
+        if printf '%s' "$OUT" | grep -q 'created'; then
+            ( umask 077; printf 'https://%s\nEmail: %s\nPassword: %s\nChange this password after signing in, then delete this file.\n' \
+                "$DOMAIN" "$A_EMAIL" "$A_PASS" > storage/app/admin-login.txt )
+            echo "Administrator ${A_EMAIL}: the password is in ${APP_DIR}/storage/app/admin-login.txt (only the cPanel user can read it)."
+        fi
+    fi
+    touch storage/app/.seeded
+else
+    general_seeders
     echo "Starting records checked."
+fi
+
+# the client's own data: loaded once, as soon as its data file is on the server (the seeder refuses to run twice)
+if [ -n "$CLIENT" ]; then
+    DATA_DIR="database/seeders/Clients/data"
+    mkdir -p "$DATA_DIR"
+    CLS="$(CLIENT="$CLIENT" "$PHP_BIN" -r 'echo ucfirst(strtolower(getenv("CLIENT")));')Seeder"
+    if [ -f "$DATA_DIR/${CLIENT}.php" ]; then
+        "$PHP_BIN" artisan db:seed --class="Database\\Seeders\\Clients\\${CLS}" --force
+    else
+        echo "::warning::The data of ${CLIENT} is not loaded yet: copy ${CLIENT}.php (and its logo) into ${APP_DIR}/${DATA_DIR}/ and deploy again."
+    fi
 fi
 
 [ -e public/storage ] || "$PHP_BIN" artisan storage:link >/dev/null 2>&1 || true

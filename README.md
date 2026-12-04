@@ -113,6 +113,26 @@ run twice, because opening balances written again would double the books.
 For production set `APP_ENV=production`, `APP_DEBUG=false` and run
 `php artisan optimize`.
 
+## Deploy
+
+Every push to `development` goes live on two sites on the fida.af cPanel account, the demo first
+(`.github/workflows/deploy.yml`, `deploy-site.yml`, `deploy/release.sh`):
+
+| Site | Folder | What it has |
+|---|---|---|
+| karkhana.fida.af | `~/karkhana` | the demo: starter records and the demo login above |
+| kanozay.fida.af | `~/kanozay` | Kanozay Foods: its own data and administrator |
+
+Kanozay is deployed only when the demo deploy worked. Each site has its own folder, database, `.env` and cron line.
+
+- Kanozay never gets the demo login. On its first deploy an administrator is made with the email in the
+  `ADMIN_EMAIL` repository secret (`admin@kanozay.fida.af` when not set) and a random password, written to
+  `~/kanozay/storage/app/admin-login.txt`. Change it after signing in and delete that file.
+- Kanozay's data: copy `kanozay.php` (and its logo) into `~/kanozay/database/seeders/Clients/data/` once.
+  The next deploy loads it; later deploys leave it alone.
+- While Kanozay is still testing, **Actions → deploy → Run workflow → fresh** drops a site's tables and builds
+  it again (Kanozay's data is loaded again from its file, with a new administrator password).
+
 ## Web server
 
 Apache: `public/.htaccess` already turns on compression and one-year caching

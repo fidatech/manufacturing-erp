@@ -96,4 +96,21 @@ class AuthTest extends TestCase
 
         $this->assertDatabaseCount('users', 0);
     }
+
+    public function test_create_admin_command_runs_without_questions_for_a_deploy(): void
+    {
+        putenv('ADMIN_PASSWORD=a-long-password');
+        try {
+            $this->artisan('app:create-admin', ['--name' => 'Deploy Admin', '--email' => 'Owner@Example.com', '--if-missing' => true])
+                ->assertSuccessful();
+            $this->assertDatabaseHas('users', ['email' => 'owner@example.com', 'name' => 'Deploy Admin']);
+
+            // a second deploy leaves the account (and a changed password) alone
+            $this->artisan('app:create-admin', ['--email' => 'owner@example.com', '--if-missing' => true])
+                ->assertSuccessful();
+            $this->assertDatabaseCount('users', 1);
+        } finally {
+            putenv('ADMIN_PASSWORD');
+        }
+    }
 }
