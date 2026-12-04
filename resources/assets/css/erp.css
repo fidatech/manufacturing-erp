@@ -446,3 +446,27 @@
 .exp-cat + .exp-cat { margin-top: 12px; }
 .exp-bar { height: 6px; border-radius: 6px; background: var(--hover); margin-top: 6px; overflow: hidden; }
 .exp-bar > span { display: block; height: 100%; border-radius: 6px; background: var(--danger); opacity: .75; }
+
+/* ---------- Forms: compact grid, groups with a small heading, switches beside the Save button ---------- */
+.erp-form .card-body { padding: 18px 22px 20px; }
+.erp-form-grid { --bs-gutter-x: 14px; --bs-gutter-y: 12px; }
+.erp-form .form-label { margin-bottom: 4px; font-size: 12.5px; font-weight: 600; }
+.erp-form .form-label { min-height: 22px; display: flex; align-items: center; }
+.erp-form .form-label .text-danger { margin-inline-start: 3px; }
+.erp-form .form-text { margin-top: 3px; font-size: 11.5px; line-height: 1.4; }
+.erp-form .form-control, .erp-form .form-select { padding-top: 7px; padding-bottom: 7px; }
+.erp-form textarea.form-control { min-height: 0; }
+.erp-section { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 18px; padding-bottom: 6px; border-bottom: 1px dashed var(--border); }
+.erp-form-grid > .erp-section:first-child { margin-top: 0; }
+.erp-section h6 { margin: 0; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); }
+.erp-section small { font-size: 11.5px; color: var(--muted); }
+.erp-form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.erp-foot-switch { margin: 0; min-height: 0; }
+.erp-foot-switch .form-check-label { font-weight: 600; }
+@media (max-width: 575.98px) { .erp-form .card-body { padding: 14px; } }
+@media (max-width: 575.98px) {
+    /* a currency row on a phone: tick and amount on one line, receivable or payable below */
+    .input-group.erp-cur { flex-wrap: wrap; row-gap: 6px; }
+    .input-group.erp-cur > .form-control { border-top-right-radius: var(--bs-border-radius) !important; border-bottom-right-radius: var(--bs-border-radius) !important; }
+    .input-group.erp-cur > .form-select.erp-side { flex: 1 1 100%; width: 100%; max-width: 100%; margin-inline-start: 0 !important; border-radius: var(--bs-border-radius) !important; }
+}

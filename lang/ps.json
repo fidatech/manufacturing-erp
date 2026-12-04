@@ -1189,5 +1189,15 @@
     "Remove the QR code": "QR کوډ لرې کول",
     "Customer code": "د پیرودونکي کوډ",
     "Leave it empty and the system gives the next code, e.g. :code.": "تش یې پرېږدئ، سیسټم به راتلونکی کوډ ورکړي، لکه :code.",
-    "This code belongs to another customer.": "دا کوډ د بل پیرودونکي دی."
+    "This code belongs to another customer.": "دا کوډ د بل پیرودونکي دی.",
+    "Automatic: :code": "خپله: :code",
+    "Leave empty for the next code.": "د راتلونکي کوډ لپاره یې تش پرېږدئ.",
+    "Personal details": "شخصي معلومات",
+    "Currencies and opening balance": "اسعار او پرانیستونکی بیلانس",
+    "Tick each currency this account works in; a separate account is made for each. The opening balance is optional.": "هره اسعار چې دا حساب پرې کار کوي نښه کړئ؛ د هرې لپاره جلا حساب جوړېږي. پرانیستونکی بیلانس اختیاري دی.",
+    "Tick each currency this account works in; a separate account is made for each.": "هره اسعار چې دا حساب پرې کار کوي نښه کړئ؛ د هرې لپاره جلا حساب جوړېږي.",
+    "Job and salary": "دنده او معاش",
+    "Anything worth remembering about this account": "هر هغه څه چې د دې حساب په اړه باید یاد وساتل شي",
+    "e.g. Azizi Bank": "لکه عزیزي بانک",
+    "In the currency of the account": "د همدې حساب په اسعارو"
 }

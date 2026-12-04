@@ -1189,5 +1189,15 @@
     "Remove the QR code": "برداشتن کد QR",
     "Customer code": "کد مشتری",
     "Leave it empty and the system gives the next code, e.g. :code.": "خالی بگذارید تا سیستم کد بعدی را بدهد، مثلاً :code.",
-    "This code belongs to another customer.": "این کد از مشتری دیگری است."
+    "This code belongs to another customer.": "این کد از مشتری دیگری است.",
+    "Automatic: :code": "خودکار: :code",
+    "Leave empty for the next code.": "برای کد بعدی خالی بگذارید.",
+    "Personal details": "مشخصات شخصی",
+    "Currencies and opening balance": "ارزها و بیلانس افتتاحیه",
+    "Tick each currency this account works in; a separate account is made for each. The opening balance is optional.": "هر ارزی که این حساب با آن کار می‌کند را نشانی کنید؛ برای هر کدام حساب جداگانه ساخته می‌شود. بیلانس افتتاحیه اختیاری است.",
+    "Tick each currency this account works in; a separate account is made for each.": "هر ارزی که این حساب با آن کار می‌کند را نشانی کنید؛ برای هر کدام حساب جداگانه ساخته می‌شود.",
+    "Job and salary": "وظیفه و معاش",
+    "Anything worth remembering about this account": "هر چیزی که در باره این حساب باید به یاد بماند",
+    "e.g. Azizi Bank": "مثلاً عزیزی بانک",
+    "In the currency of the account": "به ارز همین حساب"
 }

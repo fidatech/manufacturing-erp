@@ -121,44 +121,57 @@ class AccountController extends CrudController
         $type = $this->type();
         $used = $record && $record->lines()->exists();
         $nameLabel = in_array($type->key, ['expense', 'income', 'cash', 'bank'], true) ? 'Name' : 'Full name';
+        $prefix = \App\Support\PartyCodes::PREFIXES[$type->key] ?? null;
+        $hasCompany = $type->is_party && ! in_array($type->key, ['employee', 'warehouse_manager'], true);
 
         $currencies = Currency::where('is_active', true)->orderByDesc('is_base')->orderBy('code')->pluck('code', 'id')->all();
         $withOpening = ! in_array($type->nature, ['income', 'expense'], true);
+        $details = ['section' => in_array($type->key, ['employee', 'warehouse_manager'], true) ? 'Personal details' : 'Details'];
 
-        $fields = [['name' => 'name', 'label' => $nameLabel, 'rules' => ['required', 'string', 'max:255'], 'col' => $record ? 6 : 12]];
-        if (isset(\App\Support\PartyCodes::PREFIXES[$type->key])) {
-            $fields[] = ['name' => 'party_code', 'label' => 'Customer code', 'rules' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9\/_.-]+$/'],
-                'help' => __('Leave it empty and the system gives the next code, e.g. :code.', ['code' => $record?->party_code ? \App\Support\PartyCodes::PREFIXES[$type->key].'001' : \App\Support\PartyCodes::next(\App\Support\PartyCodes::PREFIXES[$type->key])])];
+        // a 12-column grid: customer = name | code, phone | company, address | category
+        $fields = [['name' => 'name', 'label' => $nameLabel, 'rules' => ['required', 'string', 'max:255'], 'col' => $prefix ? 8 : ($type->is_party ? 6 : ($type->key === 'bank' ? 4 : ($record ? 8 : 12)))] + $details];
+        if ($prefix) {
+            $fields[] = ['name' => 'party_code', 'label' => 'Customer code', 'rules' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9\/_.-]+$/'], 'col' => 4,
+                'placeholder' => __('Automatic: :code', ['code' => $record?->party_code ?: \App\Support\PartyCodes::next($prefix)]),
+                'title' => __('Leave empty for the next code.')];
         }
-        if ($record) {
-            $fields[] = ['name' => 'currency_id', 'label' => 'Currency of this account', 'type' => 'select', 'readonly' => $used, 'options' => $currencies,
-                'rules' => ['required', 'exists:currencies,id'],
-                'help' => $used ? 'The currency cannot change after the first transaction.' : 'All money of this account is counted in this currency.'];
-        } else {
-            // a new account: tick every currency it works in; one account is made for each
-            $fields[] = ['name' => 'currencies', 'label' => 'Currencies', 'type' => 'currencies', 'virtual' => true, 'col' => 12, 'options' => $currencies,
-                'sides' => $withOpening ? self::sides($type) : null, 'side' => self::defaultSide($type),
-                'default' => Currency::where('is_base', true)->value('id'), 'rules' => ['nullable', 'array'],
-                'help' => $withOpening
-                    ? 'Tick every currency this account works in. A separate account is made for each. An opening balance is optional: write it only if there is one, and choose what it means in that currency.'
-                    : 'Tick every currency this account works in. A separate account is made for each.'];
-            $fields[] = ['name' => 'currency_id', 'label' => 'Currency', 'hidden' => true, 'rules' => ['required', 'exists:currencies,id']];
-        }
-
         if ($type->is_party) {
-            $fields[] = ['name' => 'phone', 'label' => 'Phone', 'rules' => ['nullable', 'string', 'max:50']];
-            if (! in_array($type->key, ['employee', 'warehouse_manager'], true)) {
-                $fields[] = ['name' => 'company', 'label' => 'Company name', 'rules' => ['nullable', 'string', 'max:255']];
+            // an employee: name | phone | address, then father name | gender | tazkira
+            $three = $type->key === 'employee';
+            if ($three) {
+                $fields[0]['col'] = 4;
             }
-            $fields[] = ['name' => 'address', 'label' => 'Address', 'rules' => ['nullable', 'string', 'max:255'], 'col' => 12];
+            $fields[] = ['name' => 'phone', 'label' => 'Phone', 'rules' => ['nullable', 'string', 'max:50'], 'col' => $prefix || $three ? 4 : 6, 'placeholder' => '07xx xxx xxx'];
+            if ($hasCompany) {
+                $fields[] = ['name' => 'company', 'label' => 'Company name', 'rules' => ['nullable', 'string', 'max:255'], 'col' => $prefix ? 8 : 6];
+            }
+            $fields[] = ['name' => 'address', 'label' => 'Address', 'rules' => ['nullable', 'string', 'max:255'], 'col' => match (true) { $prefix !== null => 8, $three => 4, $hasCompany => 6, default => 12 }];
         }
 
         foreach (self::extraFields($type->key) as $field) {
             $fields[] = $field + ['meta' => true];
         }
 
-        $fields[] = ['name' => 'notes', 'label' => 'Notes', 'type' => 'textarea', 'rules' => ['nullable', 'string', 'max:2000'], 'col' => 12];
-        $fields[] = ['name' => 'is_active', 'label' => 'Active', 'type' => 'checkbox', 'default' => true, 'help' => 'Switch off to stop using it. It disappears from pick lists, but its history stays.'];
+        if ($record) {
+            $fields[] = ['name' => 'currency_id', 'label' => 'Currency of this account', 'type' => 'select', 'readonly' => $used, 'options' => $currencies,
+                'rules' => ['required', 'exists:currencies,id'], 'col' => 4,
+                'help' => $used ? 'The currency cannot change after the first transaction.' : null];
+        } else {
+            // a new account: tick every currency it works in; one account is made for each
+            $fields[] = ['name' => 'currencies', 'label' => 'Currencies', 'type' => 'currencies', 'virtual' => true, 'col' => 12, 'options' => $currencies,
+                'section' => $withOpening ? 'Currencies and opening balance' : 'Currencies',
+                'section_help' => $withOpening
+                    ? 'Tick each currency this account works in; a separate account is made for each. The opening balance is optional.'
+                    : 'Tick each currency this account works in; a separate account is made for each.',
+                'sides' => $withOpening ? self::sides($type) : null, 'side' => self::defaultSide($type),
+                'default' => Currency::where('is_base', true)->value('id'), 'rules' => ['nullable', 'array']];
+            $fields[] = ['name' => 'currency_id', 'label' => 'Currency', 'hidden' => true, 'rules' => ['required', 'exists:currencies,id']];
+        }
+
+        $fields[] = ['name' => 'notes', 'label' => 'Notes', 'type' => 'textarea', 'rows' => 2, 'rules' => ['nullable', 'string', 'max:2000'], 'col' => 12,
+            'section' => 'Notes', 'placeholder' => 'Anything worth remembering about this account'];
+        $fields[] = ['name' => 'is_active', 'label' => 'Active', 'type' => 'checkbox', 'default' => true, 'place' => 'footer',
+            'help' => 'Switch off to stop using it. It disappears from pick lists, but its history stays.'];
 
         if (! $record && $withOpening) {
             // filled in for each ticked currency by store()
@@ -193,29 +206,29 @@ class AccountController extends CrudController
     {
         return match ($key) {
             'customer' => [
-                ['name' => 'category', 'label' => 'Customer category', 'type' => 'select', 'options' => \App\Models\Lookup::options('customer_category'), 'rules' => ['nullable', 'string', 'max:150'],
+                ['name' => 'category', 'label' => 'Customer category', 'type' => 'select', 'options' => \App\Models\Lookup::options('customer_category'), 'rules' => ['nullable', 'string', 'max:150'], 'col' => 4,
                     'quick' => ['accounts', 'New customer category', 'lookups.create', ['type' => 'customer_category']]],
             ],
             'bank' => [
-                ['name' => 'bank_name', 'label' => 'Bank', 'rules' => ['nullable', 'string', 'max:150']],
-                ['name' => 'account_number', 'label' => 'Account number', 'rules' => ['nullable', 'string', 'max:100']],
+                ['name' => 'bank_name', 'label' => 'Bank', 'rules' => ['nullable', 'string', 'max:150'], 'col' => 4, 'placeholder' => 'e.g. Azizi Bank'],
+                ['name' => 'account_number', 'label' => 'Account number', 'rules' => ['nullable', 'string', 'max:100'], 'col' => 4],
             ],
             'employee' => [
-                ['name' => 'father_name', 'label' => 'Father name', 'rules' => ['nullable', 'string', 'max:150']],
-                ['name' => 'department', 'label' => 'Department', 'type' => 'select', 'options' => \App\Models\Lookup::options('department'), 'rules' => ['nullable', 'string', 'max:150'],
-                    'quick' => ['hr', 'New department', 'lookups.create', ['type' => 'department']]],
-                ['name' => 'job_title', 'label' => 'Designation', 'type' => 'select', 'options' => \App\Models\Lookup::designations(), 'rules' => ['nullable', 'string', 'max:150'],
-                    'quick' => ['hr', 'New designation', 'lookups.create', ['type' => 'designation']],
-                    'help' => 'Add departments and designations under Human Resources first.'],
-                ['name' => 'gender', 'label' => 'Gender', 'type' => 'select', 'options' => ['male' => __('Male'), 'female' => __('Female')], 'rules' => ['nullable', 'in:male,female']],
-                ['name' => 'id_number', 'label' => 'Tazkira number', 'rules' => ['nullable', 'string', 'max:100']],
-                ['name' => 'tax_number', 'label' => 'Tax number (TIN)', 'rules' => ['nullable', 'string', 'max:100']],
-                ['name' => 'join_date', 'label' => 'Started work on', 'type' => 'date', 'rules' => ['nullable', 'date']],
-                ['name' => 'salary', 'label' => 'Monthly salary', 'type' => 'decimal', 'rules' => ['nullable', 'numeric', 'min:0'], 'help' => 'In the currency of this account.'],
-                ['name' => 'salary_tax', 'label' => 'Monthly salary tax', 'type' => 'decimal', 'rules' => ['nullable', 'numeric', 'min:0']],
+                ['name' => 'father_name', 'label' => 'Father name', 'rules' => ['nullable', 'string', 'max:150'], 'col' => 4],
+                ['name' => 'gender', 'label' => 'Gender', 'type' => 'select', 'options' => ['male' => __('Male'), 'female' => __('Female')], 'rules' => ['nullable', 'in:male,female'], 'col' => 4],
+                ['name' => 'id_number', 'label' => 'Tazkira number', 'rules' => ['nullable', 'string', 'max:100'], 'col' => 4],
+                ['name' => 'department', 'label' => 'Department', 'type' => 'select', 'options' => \App\Models\Lookup::options('department'), 'rules' => ['nullable', 'string', 'max:150'], 'col' => 4,
+                    'section' => 'Job and salary', 'quick' => ['hr', 'New department', 'lookups.create', ['type' => 'department']]],
+                ['name' => 'job_title', 'label' => 'Designation', 'type' => 'select', 'options' => \App\Models\Lookup::designations(), 'rules' => ['nullable', 'string', 'max:150'], 'col' => 4,
+                    'section' => 'Job and salary', 'quick' => ['hr', 'New designation', 'lookups.create', ['type' => 'designation']]],
+                ['name' => 'join_date', 'label' => 'Started work on', 'type' => 'date', 'rules' => ['nullable', 'date'], 'col' => 4, 'section' => 'Job and salary'],
+                ['name' => 'salary', 'label' => 'Monthly salary', 'type' => 'decimal', 'rules' => ['nullable', 'numeric', 'min:0'], 'col' => 4, 'section' => 'Job and salary',
+                    'placeholder' => 'In the currency of the account'],
+                ['name' => 'salary_tax', 'label' => 'Monthly salary tax', 'type' => 'decimal', 'rules' => ['nullable', 'numeric', 'min:0'], 'col' => 4, 'section' => 'Job and salary'],
+                ['name' => 'tax_number', 'label' => 'Tax number (TIN)', 'rules' => ['nullable', 'string', 'max:100'], 'col' => 4, 'section' => 'Job and salary'],
             ],
             'shareholder' => [
-                ['name' => 'share_percent', 'label' => 'Share of the company (%)', 'type' => 'decimal', 'rules' => ['nullable', 'numeric', 'min:0', 'max:100']],
+                ['name' => 'share_percent', 'label' => 'Share of the company (%)', 'type' => 'decimal', 'rules' => ['nullable', 'numeric', 'min:0', 'max:100'], 'col' => 4],
             ],
             default => [],
         };

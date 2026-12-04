@@ -15,16 +15,21 @@
         return;
     @endphp
 @endif
-<div class="col-12 col-md-{{ $field['col'] ?? 6 }}">
+@php
+    $col = (int) ($field['col'] ?? 6);
+@endphp
+<div class="col-12 col-md-{{ $col >= 8 ? 12 : 6 }} col-lg-{{ $col }}">
     @if ($type === 'currencies')
-        <label class="form-label">{{ __($field['label']) }} <span class="text-danger">*</span></label>
+        @unless (! empty($field['section']))
+            <label class="form-label">{{ __($field['label']) }} <span class="text-danger">*</span></label>
+        @endunless
         <div class="row g-2">
             @foreach ($field['options'] as $currencyId => $code)
                 @php
                     $ticked = old('currencies') !== null ? ! empty(old("currencies.$currencyId.on")) : ($currencyId === ($field['default'] ?? null));
                 @endphp
-                <div class="col-12 {{ empty($field['sides']) ? 'col-sm-4 col-lg-3' : 'col-xl-6' }}">
-                    <div class="input-group">
+                <div class="{{ empty($field['sides']) ? 'col-auto' : 'col-12 col-lg-6 col-xxl-4' }}">
+                    <div class="input-group erp-cur">
                         <label class="input-group-text gap-2 mb-0" for="f-cur-{{ $currencyId }}">
                             <input class="form-check-input mt-0" type="checkbox" id="f-cur-{{ $currencyId }}" name="currencies[{{ $currencyId }}][on]" value="1" @checked($ticked)>
                             <strong>{{ $code }}</strong>
@@ -57,7 +62,8 @@
             @endif
         </div>
     @else
-        <label class="form-label" for="f-{{ $name }}">{{ __($field['label']) }}@if ($required) <span class="text-danger">*</span>@endif</label>
+        {{-- a box alone under a heading of the same name (Notes) needs no label of its own --}}
+        <label class="form-label @if (($field['section'] ?? null) === $field['label'] && ($field['col'] ?? 6) == 12) visually-hidden @endif" for="f-{{ $name }}">{{ __($field['label']) }}@if ($required) <span class="text-danger">*</span>@endif</label>
         @if ($type === 'select')
             <select class="form-select @error($name) is-invalid @enderror" id="f-{{ $name }}" name="{{ $name }}" @disabled($readonly) @required($required) @if (! empty($field['search'])) data-search @endif @if (! empty($field['quick'])) {{ quick_add($field['quick'][0], __($field['quick'][1]), $field['quick'][2], $field['quick'][3] ?? []) }} @endif>
                 @unless ($required && $value !== null && $value !== '')
@@ -68,13 +74,13 @@
                 @endforeach
             </select>
         @elseif ($type === 'textarea')
-            <textarea class="form-control @error($name) is-invalid @enderror" id="f-{{ $name }}" name="{{ $name }}" rows="2">{{ $value }}</textarea>
+            <textarea class="form-control @error($name) is-invalid @enderror" id="f-{{ $name }}" name="{{ $name }}" rows="{{ $field['rows'] ?? 2 }}" @if (! empty($field['placeholder'])) placeholder="{{ __($field['placeholder']) }}" @endif>{{ $value }}</textarea>
         @elseif ($type === 'date')
             <x-date :name="$name" :value="$value" :required="$required" id="f-{{ $name }}" class="{{ $errors->has($name) ? 'is-invalid' : '' }}" />
         @elseif ($type === 'decimal')
-            <input type="text" inputmode="decimal" class="form-control @error($name) is-invalid @enderror" id="f-{{ $name }}" name="{{ $name }}" value="{{ $value }}" autocomplete="off" dir="ltr" @readonly($readonly) @required($required)>
+            <input type="text" inputmode="decimal" class="form-control @error($name) is-invalid @enderror" id="f-{{ $name }}" name="{{ $name }}" value="{{ $value }}" autocomplete="off" dir="ltr" @if (! empty($field['placeholder'])) placeholder="{{ __($field['placeholder']) }}" @endif @readonly($readonly) @required($required)>
         @else
-            <input type="{{ $type }}" class="form-control @error($name) is-invalid @enderror" id="f-{{ $name }}" name="{{ $name }}" value="{{ $type === 'password' ? '' : $value }}" @if ($type === 'password') autocomplete="new-password" @endif @readonly($readonly) @required($required && $type !== 'password')>
+            <input type="{{ $type }}" class="form-control @error($name) is-invalid @enderror" id="f-{{ $name }}" name="{{ $name }}" value="{{ $type === 'password' ? '' : $value }}" @if ($type === 'password') autocomplete="new-password" @endif @if (! empty($field['placeholder'])) placeholder="{{ __($field['placeholder']) }}" @endif @if (! empty($field['title'])) title="{{ $field['title'] }}" @endif @readonly($readonly) @required($required && $type !== 'password')>
         @endif
         @error($name)
             <div class="invalid-feedback d-block">{{ $message }}</div>
