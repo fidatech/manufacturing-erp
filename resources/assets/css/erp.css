@@ -510,3 +510,7 @@
 .perm-table tbody th { min-width: 0; }
 .perm-table thead th { white-space: normal; line-height: 1.25; font-size: 10.5px; }
 .perm-col span { display: block; }
+
+/* ---------- Reports: the enterprise Excel card ---------- */
+.enterprise-card { border: 1px solid color-mix(in srgb, #16a34a 30%, transparent); background: linear-gradient(90deg, color-mix(in srgb, #16a34a 7%, var(--card)), var(--card)); }
+.enterprise-icon { background: color-mix(in srgb, #16a34a 14%, transparent) !important; color: #15803d !important; }

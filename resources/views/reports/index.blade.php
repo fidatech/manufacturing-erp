@@ -16,6 +16,28 @@
 @section('content')
 <x-page-header :title="__('Reports')" icon="chart-pie" />
 
+{{-- every report in one designed Excel file, for the dates chosen here --}}
+<form class="card enterprise-card mb-3" method="GET" action="{{ route('reports.enterprise') }}">
+    <div class="card-body d-flex flex-wrap align-items-center gap-3">
+        <span class="page-header-icon enterprise-icon"><x-icon name="file-excel" /></span>
+        <div class="flex-grow-1" style="min-width:240px">
+            <h5 class="mb-1">{{ __('Enterprise report (Excel)') }}</h5>
+            <p class="text-muted mb-0 small">{{ __('The whole business in one Excel file: an overview with the key figures, then profit and loss, balance sheet, trial balance, cash flow, sales, purchases, who owes whom, stock, production and every transaction, on linked sheets.') }}</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-end gap-2">
+            <div>
+                <label class="form-label small mb-1">{{ __('From') }}</label>
+                <x-date name="from" :value="now()->startOfYear()->toDateString()" />
+            </div>
+            <div>
+                <label class="form-label small mb-1">{{ __('To') }}</label>
+                <x-date name="to" :value="today_iso()" />
+            </div>
+            <button type="submit" class="btn btn-success"><x-icon name="download" class="me-1" /> {{ __('Download') }}</button>
+        </div>
+    </div>
+</form>
+
 <div class="row g-3">
     @foreach ($reports as [$name, $text, $routeName, $reportIcon])
         <div class="col-12 col-md-6 col-xl-4">

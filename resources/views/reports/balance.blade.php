@@ -5,7 +5,9 @@
 @endphp
 
 @section('content')
-<x-page-header :title="__('Balance sheet')" icon="building-columns" :crumbs="[[__('Reports'), route('reports.index')], [__('Balance sheet')]]" />
+<x-page-header :title="__('Balance sheet')" icon="building-columns" :crumbs="[[__('Reports'), route('reports.index')], [__('Balance sheet')]]">
+    @include('reports._enterprise')
+</x-page-header>
 
 <div class="card">
     <div class="card-body">

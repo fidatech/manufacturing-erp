@@ -6,7 +6,9 @@
 @endphp
 
 @section('content')
-<x-page-header :title="__('Enterprise transactions')" icon="list-ul" :crumbs="[[__('Reports'), route('reports.index')], [__('Enterprise transactions')]]" :subtitle="__('Every entry of every account, by module. Amounts in the account\'s own currency and in :base.', ['base' => $base])" />
+<x-page-header :title="__('Enterprise transactions')" icon="list-ul" :crumbs="[[__('Reports'), route('reports.index')], [__('Enterprise transactions')]]" :subtitle="__('Every entry of every account, by module. Amounts in the account\'s own currency and in :base.', ['base' => $base])">
+    @include('reports._enterprise')
+</x-page-header>
 
 @if (request()->boolean('print'))
     @section('doc')

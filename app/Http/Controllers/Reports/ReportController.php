@@ -23,6 +23,23 @@ class ReportController extends Controller
         return view('reports.index');
     }
 
+    /** The whole business in one designed Excel file (see App\Exports\EnterpriseReportXlsx), downloaded straight away. */
+    public function enterprise(Request $request): \Symfony\Component\HttpFoundation\Response
+    {
+        [$from, $to] = $this->dates($request);
+        if ($from > $to) {
+            [$from, $to] = [$to, $from];
+        }
+        $bytes = (new \App\Exports\EnterpriseReportXlsx($request->user(), $from, $to))->bytes();
+        $name = \Illuminate\Support\Str::slug((setting('company_name') ?: config('app.name')).' enterprise report '.$from.' '.$to) ?: 'enterprise-report';
+
+        return response($bytes, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="'.$name.'.xlsx"',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
     private function dates(Request $request): array
     {
         $dates = $request->validate(['from' => ['nullable', 'date'], 'to' => ['nullable', 'date']]);

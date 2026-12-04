@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use ZipArchive;
 
 /**
  * A designed Excel sheet without any library: styled cells, merged cells, formulas with their values,
@@ -42,6 +41,20 @@ class XlsxSheet
         'note' => [6, 0, 0, 0, null, true, 'center'],
         'good' => [7, 7, 1, 0, 'center', false, 'center'],
         'bad' => [8, 8, 1, 0, 'center', false, 'center'],
+        'link' => [9, 0, 0, 0, null, false, 'center'],
+        'link_box' => [9, 0, 1, 0, null, true, 'center'],
+        'kpi_label' => [3, 4, 1, 0, null, true, 'center'],
+        'kpi_money' => [10, 0, 1, 165, 'right', false, 'center'],
+        'kpi_num' => [10, 0, 1, 164, 'right', false, 'center'],
+        'section' => [5, 3, 0, 0, null, false, 'center'],
+        'pct' => [0, 0, 1, 166, 'right', false, 'center'],
+        'pct_bold' => [1, 0, 1, 166, 'right', false, 'center'],
+        'money_bold' => [1, 0, 1, 165, 'right', false, 'center'],
+        'text_bold' => [1, 0, 1, 0, null, true, 'center'],
+        'date' => [0, 0, 1, 0, 'center', false, 'center'],
+        'total_num' => [1, 6, 3, 164, 'right', false, 'center'],
+        'total_pct' => [1, 6, 3, 166, 'right', false, 'center'],
+        'back' => [9, 0, 0, 0, 'right', false, 'center'],
     ];
 
     private array $cells = [];
@@ -53,6 +66,10 @@ class XlsxSheet
     private array $merges = [];
 
     private array $conditions = [];
+
+    private array $links = [];
+
+    private array $bars = [];
 
     private int $freezeRow = 0;
 
@@ -118,6 +135,27 @@ class XlsxSheet
         return $this;
     }
 
+    /** A cell that opens another sheet of the same file when clicked: link('A5', 'Sales', 'A1'). */
+    public function link(string $ref, string $sheet, string $cell = 'A1', ?string $tip = null): self
+    {
+        $this->links[$ref] = ["'".str_replace("'", "''", self::sheetName($sheet))."'!".$cell, $tip];
+
+        return $this;
+    }
+
+    /** A bar inside each cell of a range, as long as its value (a small chart in the table). */
+    public function bars(string $range, string $rgb = 'FF60A5FA'): self
+    {
+        $this->bars[] = [$range, $rgb];
+
+        return $this;
+    }
+
+    public function name(): string
+    {
+        return self::sheetName($this->name);
+    }
+
     /** Rows above this one stay in view while scrolling, and the last of them prints on every page. */
     public function freezeAbove(int $row): self
     {
@@ -129,47 +167,16 @@ class XlsxSheet
 
     public function bytes(): string
     {
-        $path = tempnam(sys_get_temp_dir(), 'xlsx');
-        $zip = new ZipArchive;
-        $zip->open($path, ZipArchive::OVERWRITE);
-        foreach ($this->files() as $file => $content) {
-            $zip->addFromString($file, $content);
-        }
-        $zip->close();
-        $bytes = file_get_contents($path);
-        @unlink($path);
-
-        return $bytes;
+        return (new XlsxBook([$this]))->bytes();
     }
 
-    /** @return array<string, string> */
-    private function files(): array
+    /** "'Sales'!$9:$9" for the workbook's print titles, or null. */
+    public function printTitles(): ?string
     {
-        $sheetName = self::sheetName($this->name);
-        $head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-        $main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
-        $rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
-        $defined = $this->printTitles ? '<definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">\''.self::escape(str_replace("'", "''", $sheetName)).'\'!'.$this->printTitles.'</definedName></definedNames>' : '';
-
-        return [
-            '[Content_Types].xml' => $head.'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-                .'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
-                .'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-                .'<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
-                .'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
-            '_rels/.rels' => $head.'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-                .'<Relationship Id="rId1" Type="'.$rel.'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
-            'xl/workbook.xml' => $head.'<workbook xmlns="'.$main.'" xmlns:r="'.$rel.'"><workbookPr/><bookViews><workbookView/></bookViews>'
-                .'<sheets><sheet name="'.self::escape($sheetName).'" sheetId="1" r:id="rId1"/></sheets>'.$defined.'<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>',
-            'xl/_rels/workbook.xml.rels' => $head.'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-                .'<Relationship Id="rId1" Type="'.$rel.'/worksheet" Target="worksheets/sheet1.xml"/>'
-                .'<Relationship Id="rId2" Type="'.$rel.'/styles" Target="styles.xml"/></Relationships>',
-            'xl/styles.xml' => $head.$this->styles(),
-            'xl/worksheets/sheet1.xml' => $head.$this->sheet(),
-        ];
+        return $this->printTitles ? "'".str_replace("'", "''", $this->name())."'!".$this->printTitles : null;
     }
 
-    private function sheet(): string
+    public function sheet(): string
     {
         $styleIndex = array_flip(array_keys(self::STYLES));
         $rows = [];
@@ -213,13 +220,21 @@ class XlsxSheet
         foreach ($this->conditions as $i => [$range, $formula, $look]) {
             $conditional .= '<conditionalFormatting sqref="'.$range.'"><cfRule type="expression" dxfId="'.($looks[$look] ?? 0).'" priority="'.($i + 1).'"><formula>'.self::escape($formula).'</formula></cfRule></conditionalFormatting>';
         }
+        foreach ($this->bars as $i => [$range, $rgb]) {
+            $conditional .= '<conditionalFormatting sqref="'.$range.'"><cfRule type="dataBar" priority="'.(count($this->conditions) + $i + 1).'"><dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="'.$rgb.'"/></dataBar></cfRule></conditionalFormatting>';
+        }
+        $hyperlinks = '';
+        foreach ($this->links as $ref => [$location, $tip]) {
+            $hyperlinks .= '<hyperlink ref="'.$ref.'" location="'.self::escape($location).'"'.($tip ? ' tooltip="'.self::escape($tip).'"' : '').' display="'.self::escape((string) ($this->cells[$ref]['v'] ?? '')).'"/>';
+        }
+        $hyperlinks = $hyperlinks !== '' ? '<hyperlinks>'.$hyperlinks.'</hyperlinks>' : '';
 
         return '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
             .'<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
             .'<sheetViews><sheetView workbookViewId="0" showGridLines="0"'.($this->rtl ? ' rightToLeft="1"' : '').'>'.$pane.'</sheetView></sheetViews>'
             .'<sheetFormatPr defaultRowHeight="15"/>'
             .($cols !== '' ? '<cols>'.$cols.'</cols>' : '')
-            .'<sheetData>'.$data.'</sheetData>'.$merges.$conditional
+            .'<sheetData>'.$data.'</sheetData>'.$merges.$conditional.$hyperlinks
             .'<printOptions horizontalCentered="1"/>'
             .'<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>'
             .'<pageSetup paperSize="9" orientation="'.($this->landscape ? 'landscape' : 'portrait').'" fitToWidth="1" fitToHeight="0"/>'
@@ -228,13 +243,13 @@ class XlsxSheet
     }
 
     /** Conditional looks (dxfs): a whole row light red, bold red text. */
-    private const LOOKS = [
+    public const LOOKS = [
         'bad_row' => '<dxf><font><color rgb="FF9F1239"/></font><fill><patternFill patternType="solid"><bgColor rgb="FFFFF1F2"/></patternFill></fill></dxf>',
         'bad' => '<dxf><font><b/><color rgb="FFB91C1C"/></font><fill><patternFill patternType="solid"><bgColor rgb="FFFEE2E2"/></patternFill></fill></dxf>',
         'good' => '<dxf><font><b/><color rgb="FF166534"/></font><fill><patternFill patternType="solid"><bgColor rgb="FFDCFCE7"/></patternFill></fill></dxf>',
     ];
 
-    private function styles(): string
+    public static function styles(): string
     {
         $navy = 'FF1E3A8A';
         $line = 'FFCBD5E1';
@@ -248,6 +263,8 @@ class XlsxSheet
             '<font><i/><sz val="9"/><color rgb="FF64748B"/><name val="Calibri"/><family val="2"/></font>',           // 6 muted
             '<font><b/><sz val="10"/><color rgb="FF166534"/><name val="Calibri"/><family val="2"/></font>',          // 7 good
             '<font><b/><sz val="10"/><color rgb="FFB91C1C"/><name val="Calibri"/><family val="2"/></font>',          // 8 bad
+            '<font><u/><sz val="10"/><color rgb="FF2563EB"/><name val="Calibri"/><family val="2"/></font>',          // 9 link
+            '<font><b/><sz val="15"/><color rgb="FF1E3A8A"/><name val="Calibri"/><family val="2"/></font>',         // 10 big figure
         ];
         $solid = fn (string $rgb) => '<fill><patternFill patternType="solid"><fgColor rgb="'.$rgb.'"/><bgColor indexed="64"/></patternFill></fill>';
         $fills = [
@@ -276,7 +293,7 @@ class XlsxSheet
         }
 
         return '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-            .'<numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.####;-#,##0.####;&quot;–&quot;"/><numFmt numFmtId="165" formatCode="#,##0.00;-#,##0.00;&quot;–&quot;"/></numFmts>'
+            .'<numFmts count="3"><numFmt numFmtId="164" formatCode="#,##0.####;-#,##0.####;&quot;–&quot;"/><numFmt numFmtId="165" formatCode="#,##0.00;-#,##0.00;&quot;–&quot;"/><numFmt numFmtId="166" formatCode="0.0%;-0.0%;&quot;–&quot;"/></numFmts>'
             .'<fonts count="'.count($fonts).'">'.implode('', $fonts).'</fonts>'
             .'<fills count="'.count($fills).'">'.implode('', $fills).'</fills>'
             .'<borders count="'.count($borders).'">'.implode('', $borders).'</borders>'
@@ -315,7 +332,7 @@ class XlsxSheet
         return htmlspecialchars(preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', $text) ?? '', ENT_XML1 | ENT_QUOTES, 'UTF-8');
     }
 
-    private static function sheetName(string $name): string
+    public static function sheetName(string $name): string
     {
         $name = trim(preg_replace('/[\\\\\/?*\[\]:]/u', ' ', $name) ?? '');
 

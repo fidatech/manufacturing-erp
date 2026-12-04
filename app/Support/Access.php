@@ -377,7 +377,7 @@ class Access
             $base === 'payroll' => $crud('payroll'),
 
             // reports
-            $name === 'reports.index' => self::anyReport($request->user()) ? null : ['report_profit.view'],
+            in_array($name, ['reports.index', 'reports.enterprise'], true) => self::anyReport($request->user()) ? null : ['report_profit.view'],
             $name === 'reports.parties' => ['report_'.$p('group').'.view'],
             $base === 'reports' => ['report_'.$verb.'.view'],
 

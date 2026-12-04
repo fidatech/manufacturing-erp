@@ -1,7 +1,9 @@
 @extends(request()->boolean('print') ? 'layouts.print' : 'layouts.app', ['title' => $title])
 
 @section('content')
-<x-page-header :title="$title" icon="users" :crumbs="[[__('Reports'), route('reports.index')], [$title]]" />
+<x-page-header :title="$title" icon="users" :crumbs="[[__('Reports'), route('reports.index')], [$title]]">
+    @include('reports._enterprise')
+</x-page-header>
 
 <div class="card">
     <div class="card-body">

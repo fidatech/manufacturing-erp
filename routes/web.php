@@ -169,6 +169,7 @@ Route::middleware('auth')->group(function () use ($crud) {
 
     // Reports
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('reports/enterprise.xlsx', [ReportController::class, 'enterprise'])->name('reports.enterprise');
     Route::get('reports/profit-and-loss', [ReportController::class, 'profit'])->name('reports.profit');
     Route::get('reports/balance-sheet', [ReportController::class, 'balanceSheet'])->name('reports.balance');
     Route::get('reports/trial-balance', [ReportController::class, 'trial'])->name('reports.trial');
