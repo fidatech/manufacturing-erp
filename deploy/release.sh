@@ -50,6 +50,7 @@ else
     cp -a "$NEW"/. "$APP_DIR"/
 fi
 rm -rf "$NEW" "$RELEASE"
+rm -f bootstrap/cache/*.php   # cached package lists of the old release (rebuilt by artisan optimize below)
 mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
 chmod -R u+rwX,go-w storage bootstrap/cache
 
