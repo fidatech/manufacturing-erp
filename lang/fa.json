@@ -1396,5 +1396,10 @@
     "Back to the summary": "برگشت به خلاصه",
     "Open the statement": "باز کردن صورت حساب",
     "Total (:base)": "مجموع (:base)",
-    "Only the first :n lines of all statements are in this file. Choose a shorter period for the rest.": "فقط :n سطر اول همه صورت حساب‌ها در این فایل است. برای باقی، دوره کوتاه‌تر انتخاب کنید."
+    "Only the first :n lines of all statements are in this file. Choose a shorter period for the rest.": "فقط :n سطر اول همه صورت حساب‌ها در این فایل است. برای باقی، دوره کوتاه‌تر انتخاب کنید.",
+    "Demo": "نسخه نمایشی",
+    "the login is filled in, just press Sign in. Everything can be tried; all data goes back to the demo data every 24 hours.": "ایمیل و رمز پر شده است، فقط «ورود» را بزنید. همه چیز را امتحان کرده می‌توانید؛ تمام معلومات هر ۲۴ ساعت دوباره به حالت نمایشی برمی‌گردد.",
+    "every name and figure is invented. Try anything: all data goes back to the demo data every 24 hours.": "همه نام‌ها و ارقام ساختگی است. هر چیزی را امتحان کنید: تمام معلومات هر ۲۴ ساعت دوباره به حالت نمایشی برمی‌گردد.",
+    "Want this for your factory? Contact Fida Technologies": "این سیستم را برای فابریکه خود می‌خواهید؟ با فدا تکنالوجیز تماس بگیرید",
+    "This is a demo: the demo login, its password and the company details cannot be changed. Everything else can be tried, and the data is reset every 24 hours.": "این نسخه نمایشی است: ورود نمایشی، رمز آن و معلومات شرکت تغییر داده نمی‌شود. باقی همه چیز را امتحان کرده می‌توانید و معلومات هر ۲۴ ساعت دوباره تنظیم می‌شود."
 }

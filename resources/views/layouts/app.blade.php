@@ -14,6 +14,12 @@
         @include('partials.topbar')
         <main class="app-content">
             <div class="content-container">
+                @if (config('demo.enabled'))
+                    <div class="alert alert-info small py-2 mb-3" role="note">
+                        <strong>{{ __('Demo') }}:</strong> {{ __('every name and figure is invented. Try anything: all data goes back to the demo data every 24 hours.') }}
+                        <a href="https://fida.af" target="_blank" rel="noopener" class="alert-link ms-1">{{ __('Want this for your factory? Contact Fida Technologies') }}</a>
+                    </div>
+                @endif
                 @yield('content')
             </div>
         </main>

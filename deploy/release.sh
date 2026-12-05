@@ -9,12 +9,15 @@
 #                <APP_DIR>/database/seeders/Clients/data/<client>.php, which is copied there by hand once
 #   ADMIN_NAME, ADMIN_EMAIL   the client site's administrator (made on the first deploy, random password)
 #   FRESH=1      drop every table and build the database again (only while a client is still testing)
+#   DEMO=1       the public demo: DEMO_MODE=true in .env (login filled in, locked, reset every night);
+#                the demo data is loaded the first time. Never for a client's site.
 set -euo pipefail
 
 APP_DIR="${APP_DIR:-$HOME/karkhana}"
 DOMAIN="${DOMAIN:-karkhana.fida.af}"
 CLIENT="${CLIENT:-}"
 FRESH="${FRESH:-0}"
+DEMO="${DEMO:-0}"
 SITE_NAME="$(basename "$APP_DIR" | tr -c 'a-zA-Z0-9_\n' '_')"
 RELEASE="${APP_DIR}/.deploy/release.tgz"
 SUB="${DOMAIN%%.*}"; ROOT="${DOMAIN#*.}"
@@ -141,6 +144,17 @@ if [ -n "$CLIENT" ]; then
     fi
     # the client's bill logo, QR code and contact details (resources/clients/<client>/); nothing happens when unchanged
     "$PHP_BIN" artisan app:client-branding "$CLIENT"
+fi
+
+# ---- the public demo ---------------------------------------------------------------------------------
+if [ "$DEMO" = 1 ]; then
+    [ -z "$CLIENT" ] || { echo "::error::DEMO=1 is only for the demo site, never for a client (${CLIENT})."; exit 1; }
+    if grep -q '^DEMO_MODE=' .env; then sed -i 's/^DEMO_MODE=.*/DEMO_MODE=true/' .env; else printf '\nDEMO_MODE=true\n' >> .env; fi
+    "$PHP_BIN" artisan config:clear >/dev/null
+    if [ ! -f storage/app/.demo-reset ] || [ "$FRESH" = 1 ]; then
+        "$PHP_BIN" artisan demo:reset
+    fi
+    echo "Demo mode on: the login is filled in and locked; the data is reset every night at 00:00 Kabul time."
 fi
 
 [ -e public/storage ] || "$PHP_BIN" artisan storage:link >/dev/null 2>&1 || true

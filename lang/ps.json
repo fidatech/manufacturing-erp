@@ -1396,5 +1396,10 @@
     "Back to the summary": "لنډیز ته بېرته",
     "Open the statement": "حساب پرانیزئ",
     "Total (:base)": "ټول (:base)",
-    "Only the first :n lines of all statements are in this file. Choose a shorter period for the rest.": "یوازې د ټولو حسابونو لومړۍ :n کرښې په دې فایل کې دي. د پاتې لپاره لنډه موده وټاکئ."
+    "Only the first :n lines of all statements are in this file. Choose a shorter period for the rest.": "یوازې د ټولو حسابونو لومړۍ :n کرښې په دې فایل کې دي. د پاتې لپاره لنډه موده وټاکئ.",
+    "Demo": "ازمایښتي نسخه",
+    "the login is filled in, just press Sign in. Everything can be tried; all data goes back to the demo data every 24 hours.": "برېښنالیک او پټنوم ډک شوي دي، یوازې «ننوتل» ووهئ. هر څه ازمویلی شئ؛ ټول معلومات هر ۲۴ ساعته بېرته ازمایښتي حالت ته ګرځي.",
+    "every name and figure is invented. Try anything: all data goes back to the demo data every 24 hours.": "ټول نومونه او شمېرې جوړې شوې دي. هر څه وازمویئ: ټول معلومات هر ۲۴ ساعته بېرته ازمایښتي حالت ته ګرځي.",
+    "Want this for your factory? Contact Fida Technologies": "دا سیستم د خپلې فابریکې لپاره غواړئ؟ له فدا ټکنالوژیز سره اړیکه ونیسئ",
+    "This is a demo: the demo login, its password and the company details cannot be changed. Everything else can be tried, and the data is reset every 24 hours.": "دا ازمایښتي نسخه ده: ازمایښتي ننوتل، پټنوم یې او د شرکت معلومات نشي بدلېدای. نور هر څه ازمویلی شئ، او معلومات هر ۲۴ ساعته بېرته تنظیمېږي."
 }
