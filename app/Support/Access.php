@@ -348,6 +348,7 @@ class Access
             $base === 'sales' => match ($verb) {
                 'print' => ['sale_'.self::saleType((int) $p('id')).'.print'],
                 'delivery' => ['sale_invoice.deliver'],
+                'goods' => ['sale_invoice.deliver'],
                 'index', 'create', 'store' => $crud('sale_'.self::kind((string) $q('type'), \App\Http\Controllers\Trade\SaleController::TYPES)),
                 default => $crud('sale_'.self::saleType((int) $p('id'))),
             },

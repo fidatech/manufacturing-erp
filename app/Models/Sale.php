@@ -13,7 +13,7 @@ class Sale extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['date' => 'date:Y-m-d', 'dispatched_date' => 'date:Y-m-d', 'delivered_date' => 'date:Y-m-d'];
+    protected $casts = ['date' => 'date:Y-m-d', 'dispatched_date' => 'date:Y-m-d', 'delivered_date' => 'date:Y-m-d', 'goods_pending' => 'boolean'];
 
     public function customer(): BelongsTo
     {

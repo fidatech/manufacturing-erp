@@ -128,6 +128,7 @@ Route::middleware('auth')->group(function () use ($crud) {
     Route::get('sales/{id}', [SaleController::class, 'show'])->name('sales.show')->whereNumber('id');
     Route::get('sales/{id}/print', [SaleController::class, 'print'])->name('sales.print')->whereNumber('id');
     Route::post('sales/{id}/delivery', [SaleController::class, 'delivery'])->name('sales.delivery')->whereNumber('id');
+    Route::post('sales/{id}/goods', [SaleController::class, 'goods'])->name('sales.goods')->whereNumber('id');
     Route::post('sales/{id}/cancel', [SaleController::class, 'cancel'])->name('sales.cancel')->whereNumber('id');
 
     $crud('price-lists', PriceListController::class, 'price-lists');

@@ -99,6 +99,8 @@ class SaleService
                 return $sale;
             }
 
+            // products not made yet: billed now, taken from the stock when they are ready (issueGoods)
+            $later = $type === 'invoice' && ! empty($data['made_later']);
             $totalBase = Rates::toBase($total, $customer->currency_id, $date, $rate);
             $inventory = Account::system('inventory');
             $cogs = Account::system('cogs');
@@ -106,7 +108,9 @@ class SaleService
             $costTotal = '0';
 
             foreach ($lines as &$line) {
-                if ($type === 'invoice') {
+                if ($later) {
+                    $line['cost_base'] = '0';
+                } elseif ($type === 'invoice') {
                     $out = Stock::issue($line['item_id'], $sale->warehouse_id, $line['qty'], $date, 'sale', $sale, $sale->number);
                     $line['cost_base'] = $out['cost'];
                 } else {
@@ -119,7 +123,7 @@ class SaleService
             unset($line);
             $costTotal = Num::money($costTotal);
             $sale->lines()->createMany($lines);
-            $sale->update(['cost_base' => $costTotal]);
+            $sale->update(['cost_base' => $costTotal, 'goods_pending' => $later]);
 
             $entry = [];
             if ($type === 'invoice') {
@@ -152,6 +156,35 @@ class SaleService
             }
 
             return $sale;
+        });
+    }
+
+    /**
+     * The goods of a bill made for products not made yet, taken from the stock now that they are ready:
+     * the cost of the goods is booked on this day. Fails, changing nothing, when the stock is still short.
+     */
+    public static function issueGoods(Sale $sale, ?string $date = null): void
+    {
+        DB::transaction(function () use ($sale, $date) {
+            $sale = Sale::with('lines.item')->lockForUpdate()->findOrFail($sale->id);
+            if (! $sale->goods_pending || $sale->status !== 'posted') {
+                return;
+            }
+            $date ??= today_iso();
+            $cost = '0';
+            foreach ($sale->lines as $line) {
+                $out = Stock::issue($line->item_id, $sale->warehouse_id, $line->qty, $date, 'sale', $sale, $sale->number);
+                $line->update(['cost_base' => $out['cost']]);
+                $cost = Num::add($cost, $out['cost']);
+            }
+            $cost = Num::money($cost);
+            if (Num::isPositive($cost)) {
+                Ledger::post('sale', $date, __('Goods of sale :number taken from the stock', ['number' => $sale->number]), [
+                    ['account' => Account::system('cogs'), 'debit' => $cost],
+                    ['account' => Account::system('inventory'), 'credit' => $cost],
+                ], $sale);
+            }
+            $sale->update(['cost_base' => $cost, 'goods_pending' => false]);
         });
     }
 

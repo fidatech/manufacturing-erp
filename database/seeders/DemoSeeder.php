@@ -474,7 +474,6 @@ class DemoSeeder extends Seeder
             'type' => 'invoice', 'date' => $date, 'customer_id' => $customer->id, 'warehouse_id' => $warehouse,
             'lines' => $lines, 'discount' => $discount, 'received' => $received,
             'received_in_id' => $received > 0 ? ($usd ? $this->a['cash']->id : $this->a['cash_afn']->id) : null,
-            'bill_no' => (string) mt_rand(1000, 9999),
             'driver' => mt_rand(1, 3) === 1 ? 'Sadiq Rahimi' : null,
         ]);
     }

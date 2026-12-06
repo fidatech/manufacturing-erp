@@ -1411,5 +1411,13 @@
     "Automatic: :n": "اتومات: :n",
     "Leave empty for the next number.": "د راتلونکي شمېرې لپاره یې تش پرېږدئ.",
     "Automatic: the number of this quotation": "اتومات: د همدې نرخنامې شمېره",
-    "From the quotation, if there is one": "له نرخنامې، که وي"
+    "From the quotation, if there is one": "له نرخنامې، که وي",
+    "Products not made yet (pre-production)": "لا نه دي جوړ شوي محصولات (مخکې له تولید)",
+    "The customer is billed now. The goods leave the stock when they are ready: press \"Goods are ready\" on the bill, or mark it sent.": "بل همدا اوس د پېرودونکي په حساب ثبتېږي. توکي چې کله چمتو شول له ګودامه وځي: په بل کې «توکي چمتو دي» ووهئ، یا بل لېږل شوی په نښه کړئ.",
+    "Products not made yet": "لا نه دي جوړ شوي محصولات",
+    "the goods have not left the stock. When they are made, take them from the stock.": "توکي لا له ګودامه نه دي وتلي. کله چې جوړ شول، له ګودامه یې وباسئ.",
+    "Goods are ready: take them from the stock": "توکي چمتو دي: له ګودامه دې ووځي",
+    "Not made yet": "لا نه دی جوړ شوی",
+    "The goods were taken from the stock.": "توکي له ګودامه وویستل شول.",
+    "Goods of sale :number taken from the stock": "د پلور :number توکي له ګودامه وویستل شول"
 }

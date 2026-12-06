@@ -126,6 +126,13 @@
                         <label class="form-label" for="f-transport">{{ __('Transport number') }}</label>
                         <input type="text" class="form-control" id="f-transport" name="transport_no" value="{{ old('transport_no') }}" maxlength="100">
                     </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="f-made-later" name="made_later" value="1" @checked(old('made_later'))>
+                            <label class="form-check-label" for="f-made-later">{{ __('Products not made yet (pre-production)') }}</label>
+                        </div>
+                        <div class="form-text">{{ __('The customer is billed now. The goods leave the stock when they are ready: press "Goods are ready" on the bill, or mark it sent.') }}</div>
+                    </div>
                     <div class="col-12 col-md-8">
                         <label class="form-label" for="f-address">{{ __('Deliver to') }}</label>
                         <input type="text" class="form-control" id="f-address" name="delivery_address" value="{{ old('delivery_address') }}" maxlength="255" placeholder="{{ __('Empty = the customer\'s address') }}">

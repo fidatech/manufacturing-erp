@@ -81,7 +81,7 @@
             @endif
             @if ($hasPrintLogo)
                 <div class="col-12 col-md-6">
-                    <img src="{{ \App\Http\Controllers\Setup\CompanyController::printLogoUrl() }}" alt="{{ __('Black and white logo for papers') }}" class="erp-logo-preview">
+                    <img src="{{ route('company.logo', ['print' => 1]) }}&v={{ substr(md5((string) \App\Http\Controllers\Setup\CompanyController::logoPath(\App\Http\Controllers\Setup\CompanyController::PRINT_LOGO)), 0, 8) }}" alt="{{ __('Black and white logo for papers') }}" class="erp-logo-preview">
                     <div class="form-check mt-2">
                         <input class="form-check-input" type="checkbox" id="f-remove-print-logo" name="remove_print_logo" value="1">
                         <label class="form-check-label" for="f-remove-print-logo">{{ __('Remove the black and white logo') }}</label>

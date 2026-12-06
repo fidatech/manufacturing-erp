@@ -88,12 +88,16 @@ class CompanyController extends Controller
     public function logo(Request $request): Response
     {
         $path = match (true) {
+            $request->query('kind') === 'paper' => self::paperLogoPath(),
             $request->query('kind') === 'invoice' => self::logoPath(self::INVOICE_LOGO),
             $request->query('kind') === 'qr' => self::logoPath(self::INVOICE_QR),
             $request->boolean('print') => self::logoPath(self::PRINT_LOGO),
             default => self::logoPath(),
         };
         abort_unless($path, 404);
+        if ($request->query('kind') === 'paper') {
+            return response(self::grey($path)[1], 200, ['Content-Type' => self::grey($path)[0], 'Cache-Control' => 'public, max-age=86400']);
+        }
 
         return response(Storage::disk('local')->get($path), 200, [
             'Content-Type' => Storage::disk('local')->mimeType($path) ?: 'image/png',
@@ -130,22 +134,65 @@ class CompanyController extends Controller
         return self::logoPath(self::PRINT_LOGO) ?? self::logoPath();
     }
 
-    /** Address of the paper logo, for papers printed straight from a screen. */
-    public static function printLogoUrl(): ?string
+    /**
+     * The logo of every printed paper (bills, delivery notes, GRNs, receipts, statements, reports):
+     * the bill logo when there is one, otherwise the black and white logo, otherwise the usual logo.
+     * It is always printed in black and white.
+     */
+    public static function paperLogoPath(): ?string
     {
-        if ($path = self::logoPath(self::PRINT_LOGO)) {
-            return route('company.logo', ['print' => 1]).'&v='.substr(md5($path), 0, 8);
-        }
-
-        return self::logoUrl();
+        return self::logoPath(self::INVOICE_LOGO) ?? self::printLogoPath();
     }
 
-    /** The paper logo inside the page itself, for printed papers (receipts, bills, statements, reports). */
+    /** Address of the paper logo (black and white), for papers printed straight from a screen. */
+    public static function printLogoUrl(): ?string
+    {
+        $path = self::paperLogoPath();
+
+        return $path ? route('company.logo', ['kind' => 'paper']).'&v='.substr(md5($path.'grey'), 0, 8) : null;
+    }
+
+    /** The paper logo (black and white) inside the page itself. */
     public static function logoDataUri(): ?string
     {
-        $path = self::printLogoPath();
+        $path = self::paperLogoPath();
+        if (! $path) {
+            return null;
+        }
+        [$type, $bytes] = self::grey($path);
 
-        return $path ? 'data:'.(Storage::disk('local')->mimeType($path) ?: 'image/png').';base64,'.base64_encode(Storage::disk('local')->get($path)) : null;
+        return 'data:'.$type.';base64,'.base64_encode($bytes);
+    }
+
+    /**
+     * The picture in black and white (grey shades, see-through parts kept), worked out once per file.
+     *
+     * @return array{0: string, 1: string} type and bytes
+     */
+    private static function grey(string $path): array
+    {
+        $type = Storage::disk('local')->mimeType($path) ?: 'image/png';
+        $bytes = Storage::disk('local')->get($path);
+        if (! function_exists('imagefilter') || ! in_array($type, ['image/png', 'image/jpeg', 'image/webp'], true)) {
+            return [$type, $bytes];
+        }
+
+        return \Illuminate\Support\Facades\Cache::rememberForever('logo.grey.'.md5($path.'|'.strlen($bytes)), function () use ($type, $bytes) {
+            $image = @imagecreatefromstring($bytes);
+            if (! $image) {
+                return [$type, $bytes];
+            }
+            imagepalettetotruecolor($image);
+            imagealphablending($image, false);
+            imagesavealpha($image, true);
+            imagefilter($image, IMG_FILTER_GRAYSCALE);
+            ob_start();
+            imagepng($image, null, 6);
+            $png = (string) ob_get_clean();
+            imagedestroy($image);
+
+            return ['image/png', $png];
+        });
     }
 
     /** Address of a sales bill picture (invoice or qr) for the settings page. */
@@ -156,10 +203,10 @@ class CompanyController extends Controller
         return $path ? route('company.logo', ['kind' => $kind]).'&v='.substr(md5($path), 0, 8) : null;
     }
 
-    /** The logo of sales bills inside the page: the invoice logo, otherwise the paper logo. */
+    /** The logo of sales bills inside the page: the same black and white paper logo as every other paper. */
     public static function invoiceLogoDataUri(): ?string
     {
-        return self::dataUri(self::logoPath(self::INVOICE_LOGO) ?? self::printLogoPath());
+        return self::logoDataUri();
     }
 
     /** The QR code of sales bills inside the page, or null. */

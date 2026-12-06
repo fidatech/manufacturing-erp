@@ -93,8 +93,8 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #111;padding:6p
                     <td class="c">{{ $unit($line) }}</td>
                     <td class="r">{{ qty($line->qty) }}</td>
                     @unless ($delivery)
-                        <td class="r">{{ \App\Support\Num::isZero($line->price) ? '-' : \App\Support\Num::format($line->price, 6, true) }}</td>
-                        <td class="r">{{ \App\Support\Num::isZero($line->total) ? '-' : money($line->total) }}</td>
+                        <td class="r">{{ \App\Support\Num::format($line->price, 6, true) }}</td>
+                        <td class="r">{{ money($line->total) }}</td>
                     @endunless
                 </tr>
             @endforeach
@@ -108,8 +108,8 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #111;padding:6p
             @endunless
             <tr><td>Total · <span dir="rtl">مجموع شد</span></td><td class="r"><strong>{{ money($sale->total, $code) }}</strong></td></tr>
             @if ($sale->type === 'invoice')
-                <tr><td>Received · <span dir="rtl">رسید</span></td><td class="r">{{ \App\Support\Num::isZero($sale->received) ? '-' : money($sale->received, $code) }}</td></tr>
-                <tr><td>Previous balance · <span dir="rtl">باقی مانده</span></td><td class="r">{{ \App\Support\Num::isZero($sale->previous_balance) ? '-' : money($sale->previous_balance, $code) }}</td></tr>
+                <tr><td>Received · <span dir="rtl">رسید</span></td><td class="r">{{ money($sale->received, $code) }}</td></tr>
+                <tr><td>Previous balance · <span dir="rtl">باقی مانده</span></td><td class="r">{{ money($sale->previous_balance, $code) }}</td></tr>
                 <tr><td>Grand total · <span dir="rtl">مجموع کل</span></td><td class="r"><strong>{{ money($grand, $code) }}</strong></td></tr>
             @endif
         </table>

@@ -1411,5 +1411,13 @@
     "Automatic: :n": "خودکار: :n",
     "Leave empty for the next number.": "برای شماره بعدی خالی بگذارید.",
     "Automatic: the number of this quotation": "خودکار: شماره همین نرخنامه",
-    "From the quotation, if there is one": "از نرخنامه، اگر باشد"
+    "From the quotation, if there is one": "از نرخنامه، اگر باشد",
+    "Products not made yet (pre-production)": "محصولات هنوز تولید نشده (پیش‌تولید)",
+    "The customer is billed now. The goods leave the stock when they are ready: press \"Goods are ready\" on the bill, or mark it sent.": "بل همین حالا به حساب مشتری ثبت می‌شود. اجناس وقتی آماده شد از گدام خارج می‌شود: در بل «اجناس آماده است» را بزنید، یا بل را ارسال‌شده نشانی کنید.",
+    "Products not made yet": "محصولات هنوز تولید نشده",
+    "the goods have not left the stock. When they are made, take them from the stock.": "اجناس هنوز از گدام خارج نشده است. وقتی تولید شد، آن را از گدام خارج کنید.",
+    "Goods are ready: take them from the stock": "اجناس آماده است: از گدام خارج شود",
+    "Not made yet": "هنوز تولید نشده",
+    "The goods were taken from the stock.": "اجناس از گدام خارج شد.",
+    "Goods of sale :number taken from the stock": "اجناس فروش :number از گدام خارج شد"
 }

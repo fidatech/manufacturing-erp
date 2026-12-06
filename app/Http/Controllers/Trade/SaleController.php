@@ -91,6 +91,7 @@ class SaleController extends Controller
             'parent_id' => ['nullable', 'exists:sales,id'],
             'discount' => ['nullable', 'numeric', 'min:0'],
             'received' => ['nullable', 'numeric', 'min:0'],
+            'made_later' => ['nullable', 'boolean'],
             'received_in_id' => ['nullable', 'exists:accounts,id'],
             'delivery_address' => ['nullable', 'string', 'max:255'],
             'transport_no' => ['nullable', 'string', 'max:100'],
@@ -179,6 +180,10 @@ class SaleController extends Controller
         }
 
         $date = $data['date'] ?? today_iso();
+        // goods not made when the bill was written leave the stock when they go out
+        if ($sale->goods_pending && $data['delivery_status'] !== 'pending') {
+            SaleService::issueGoods($sale, $date);
+        }
         $sale->update([
             'delivery_status' => $data['delivery_status'],
             'dispatched_date' => $data['delivery_status'] === 'pending' ? null : ($sale->dispatched_date ?? $date),
@@ -189,6 +194,17 @@ class SaleController extends Controller
         ]);
 
         return back()->with('success', __('Delivery updated.'));
+    }
+
+    /** The goods of a bill for products not made yet are ready: take them from the stock. */
+    public function goods(Request $request): RedirectResponse
+    {
+        Gate::authorize('sales.manage');
+        $data = $request->validate(['date' => ['nullable', 'date']]);
+        $sale = Sale::where('type', 'invoice')->where('status', 'posted')->findOrFail($request->route('id'));
+        SaleService::issueGoods($sale, $data['date'] ?? null);
+
+        return back()->with('success', __('The goods were taken from the stock.'));
     }
 
     public function cancel(Request $request): RedirectResponse

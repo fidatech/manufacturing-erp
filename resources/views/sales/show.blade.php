@@ -55,7 +55,7 @@
                         <td>{{ $loop->iteration }}</td>
                         <td>{{ $line->item->label() }}</td>
                         <td class="text-end text-nowrap">{{ qty($line->qty) }} {{ $line->item->unit->symbol }}</td>
-                        <td class="text-end text-nowrap">{{ \App\Support\Num::isZero($line->price) ? __('free') : \App\Support\Num::format($line->price, 6, true) }}</td>
+                        <td class="text-end text-nowrap">{{ \App\Support\Num::format($line->price, 6, true) }}</td>
                         <td class="text-end text-nowrap">{{ money($line->total) }}</td>
                     </tr>
                 @endforeach
@@ -90,6 +90,18 @@
     <div class="card mt-4 no-print">
         <div class="card-header"><h5 class="card-title">{{ __('Delivery') }}</h5></div>
         <div class="card-body">
+            @if ($sale->goods_pending)
+                <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2 py-2">
+                    <span><strong>{{ __('Products not made yet') }}:</strong> {{ __('the goods have not left the stock. When they are made, take them from the stock.') }}</span>
+                    @can('sales.manage')
+                        <form method="POST" action="{{ route('sales.goods', ['id' => $sale->id]) }}" class="ms-auto d-flex gap-2 align-items-center">
+                            @csrf
+                            <x-date name="date" :value="today_iso()" class="form-control-sm" style="max-width:150px" />
+                            <button type="submit" class="btn btn-sm btn-primary">{{ __('Goods are ready: take them from the stock') }}</button>
+                        </form>
+                    @endcan
+                </div>
+            @endif
             <p class="mb-3">
                 @include('sales.status')
                 @if ($sale->dispatched_date) · {{ __('Sent on') }} {{ fmt_date($sale->dispatched_date) }} @endif

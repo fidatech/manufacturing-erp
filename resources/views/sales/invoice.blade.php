@@ -49,14 +49,14 @@ table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px s
 .who .val{font-weight:700;font-size:14px;font-family:inherit;padding-right:10px}
 .gap td{height:8px;border-left:0;border-right:0;padding:0}
 .head td{height:34px;text-align:center;font-size:14px}
-.line td{height:31px;font-size:13.5px}
+.line td{height:31px;font-size:13.5px;padding:2px 8px}
 .money{display:flex;justify-content:space-between;gap:4px;direction:ltr}
 .split{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .split .en{direction:ltr;text-decoration:underline;font-size:12.5px}
-.sum td{height:31px}
-.sum .label{text-align:center;white-space:nowrap;padding:2px 2px}
+.sum td{height:31px;padding:2px 10px}
+.sum .label{text-align:center;direction:rtl;white-space:nowrap;padding:2px 6px;font-size:13px}
 .sign{text-align:right;direction:rtl;vertical-align:middle!important;font-size:16px;padding-right:12px!important}
-.note{text-align:center;direction:rtl;font-size:11.5px;padding-top:4px!important;height:28px}
+.note{text-align:center;direction:rtl;font-size:11.5px;line-height:1.6;padding:6px 16px!important;min-height:28px;white-space:normal;overflow-wrap:anywhere;overflow:visible!important}
 .void{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%) rotate(-18deg);border:5px solid #000;padding:8px 26px;font-size:46px;font-weight:900;opacity:.35;letter-spacing:4px;pointer-events:none}
 @page{size:A4;margin:8mm}
 @media print{body{background:#fff;padding:0}.bar{display:none}.sheet{max-width:none;padding:0}}
@@ -78,8 +78,8 @@ table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px s
     <table class="bill">
         {{-- the seven columns of the Excel bill, left to right: A total, B price, C qty, D unit, E-F details, G number --}}
         <colgroup>
-            <col style="width:15.4%"><col style="width:10%"><col style="width:8.1%"><col style="width:8.1%">
-            <col style="width:27.6%"><col style="width:23.6%"><col style="width:7.2%">
+            <col style="width:15.4%"><col style="width:12.5%"><col style="width:8.1%"><col style="width:8.1%">
+            <col style="width:25.1%"><col style="width:23.6%"><col style="width:7.2%">
         </colgroup>
 
         <tr>
@@ -145,8 +145,8 @@ table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px s
             @endphp
             <tr class="line">
                 @if ($line)
-                    <td><div class="money"><span>{{ $symbol }}</span><span>{{ Num::isZero($line->total) ? '-' : Num::format($line->total, 2, true) }}</span></div></td>
-                    <td><div class="money"><span>{{ $symbol }}</span><span>{{ Num::isZero($line->price) ? '-' : Num::format($line->price, 6, true) }}</span></div></td>
+                    <td><div class="money"><span>{{ $symbol }}</span><span>{{ Num::format($line->total, 2, true) }}</span></div></td>
+                    <td><div class="money"><span>{{ $symbol }}</span><span>{{ Num::format($line->price, 6, true) }}</span></div></td>
                     <td class="c">{{ qty($line->qty) }}</td>
                     <td class="c" dir="auto">{{ $unit($line) }}</td>
                     <td colspan="2">
@@ -175,7 +175,7 @@ table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px s
         @endphp
         @foreach ($sums as [$label, $amount])
             <tr class="sum @if ($loop->first) thick-t @endif">
-                <td><div class="money"><span>{{ $symbol }}</span><span>{{ Num::isZero($amount) ? '-' : Num::format($amount, 2, true) }}</span></div></td>
+                <td><div class="money"><span>{{ $symbol }}</span><span>{{ Num::format($amount, 2, true) }}</span></div></td>
                 <td class="label">{{ $label }}</td>
                 @if ($loop->first)
                     <td colspan="5" rowspan="{{ $signRows }}" class="sign">امضا / مهر</td>
