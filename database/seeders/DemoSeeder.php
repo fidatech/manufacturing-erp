@@ -234,7 +234,9 @@ class DemoSeeder extends Seeder
             ['Kabul Plastic Industries', 'AFN', 'Industrial Park, Kabul'],
             ['Global Polymers Trading', 'USD', 'Mersin, Turkey'],
         ] as $n => [$name, $cur, $address]) {
-            $this->suppliers[] = $this->make('supplier', $name, $cur, [], '+93 702 222 00'.($n + 1), $address, $name);
+            $supplier = $this->make('supplier', $name, $cur, [], '+93 702 222 00'.($n + 1), $address, $name);
+            $supplier->update(['supplier_kind' => str_contains($address, 'Kabul') ? 'internal' : 'external']);
+            $this->suppliers[] = $supplier;
         }
         foreach ([
             ['Mohammad Karim', 'Production Manager', 32000],

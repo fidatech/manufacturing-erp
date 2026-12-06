@@ -17,6 +17,16 @@ class Account extends Model
 
     protected static function booted(): void
     {
+        // suppliers of a kind the signed-in person may not see are not there for them (App\Support\SupplierPrivacy)
+        static::addGlobalScope('supplier_kind', fn ($query) => \App\Support\SupplierPrivacy::accounts($query));
+        static::saving(function (Account $account) {
+            if ($account->supplier_kind === null && ! $account->system_key && $account->account_type_id
+                && $account->account_type_id === AccountType::where('key', 'supplier')->value('id')) {
+                // the kind the person adding it may see (internal when they may see both)
+                $account->supplier_kind = \App\Support\Access::supplierKinds()[0] ?? 'internal';
+            }
+        });
+
         // every account gets its chart of accounts code by itself (see App\Support\AccountCodes)
         static::creating(function (Account $account) {
             if (blank($account->code)) {

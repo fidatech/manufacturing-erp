@@ -1401,5 +1401,15 @@
     "the login is filled in, just press Sign in. Everything can be tried; all data goes back to the demo data every 24 hours.": "برېښنالیک او پټنوم ډک شوي دي، یوازې «ننوتل» ووهئ. هر څه ازمویلی شئ؛ ټول معلومات هر ۲۴ ساعته بېرته ازمایښتي حالت ته ګرځي.",
     "every name and figure is invented. Try anything: all data goes back to the demo data every 24 hours.": "ټول نومونه او شمېرې جوړې شوې دي. هر څه وازمویئ: ټول معلومات هر ۲۴ ساعته بېرته ازمایښتي حالت ته ګرځي.",
     "Want this for your factory? Contact Fida Technologies": "دا سیستم د خپلې فابریکې لپاره غواړئ؟ له فدا ټکنالوژیز سره اړیکه ونیسئ",
-    "This is a demo: the demo login, its password and the company details cannot be changed. Everything else can be tried, and the data is reset every 24 hours.": "دا ازمایښتي نسخه ده: ازمایښتي ننوتل، پټنوم یې او د شرکت معلومات نشي بدلېدای. نور هر څه ازمویلی شئ، او معلومات هر ۲۴ ساعته بېرته تنظیمېږي."
+    "This is a demo: the demo login, its password and the company details cannot be changed. Everything else can be tried, and the data is reset every 24 hours.": "دا ازمایښتي نسخه ده: ازمایښتي ننوتل، پټنوم یې او د شرکت معلومات نشي بدلېدای. نور هر څه ازمویلی شئ، او معلومات هر ۲۴ ساعته بېرته تنظیمېږي.",
+    "Internal": "کورنی",
+    "External": "بهرنی",
+    "Internal suppliers": "کورني عرضه کوونکي",
+    "External suppliers": "بهرني عرضه کوونکي",
+    "Supplier type": "د عرضه کوونکي ډول",
+    "Internal and external": "کورني او بهرني",
+    "Automatic: :n": "اتومات: :n",
+    "Leave empty for the next number.": "د راتلونکي شمېرې لپاره یې تش پرېږدئ.",
+    "Automatic: the number of this quotation": "اتومات: د همدې نرخنامې شمېره",
+    "From the quotation, if there is one": "له نرخنامې، که وي"
 }

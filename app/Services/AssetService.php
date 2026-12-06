@@ -135,7 +135,7 @@ class AssetService
             $rows = AssetDepreciation::where('period', $period)->when($kind, fn ($q) => $q->whereHas('asset', fn ($a) => $a->where('kind', $kind)))->get();
             // a run made for both kinds at once has one entry: it is taken back as a whole
             $entries = $rows->pluck('journal_entry_id')->filter()->unique();
-            JournalEntry::whereIn('id', $entries)->get()->each(fn ($entry) => Ledger::void($entry));
+            JournalEntry::withoutGlobalScope('supplier_kind')->whereIn('id', $entries)->get()->each(fn ($entry) => Ledger::void($entry));
             AssetDepreciation::where('period', $period)->where(fn ($q) => $q->whereIn('id', $rows->pluck('id'))->orWhereIn('journal_entry_id', $entries))->delete();
         });
     }

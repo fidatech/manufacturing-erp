@@ -25,6 +25,11 @@ use Illuminate\Support\Facades\Route as Router;
  */
 class Access
 {
+    /** Extras that are about what a person may see, not what they may do. */
+    private const SEEING = ['balance', 'cost', 'value', 'salary', 'internal', 'external'];
+
+    public const SUPPLIER_KINDS = ['internal' => 'Internal', 'external' => 'External'];
+
     public const ACTIONS = [
         'view' => 'View',
         'create' => 'Add',
@@ -59,7 +64,8 @@ class Access
             'Accounts' => [
                 'customer' => ['Customers', $crud, $balance, 'accounts'],
                 'customer_category' => ['Customer categories', $list, [], 'accounts'],
-                'supplier' => ['Suppliers', $crud, $balance, 'accounts'],
+                // which suppliers a person sees at all: internal, external or both (lists, purchases, payments, reports)
+                'supplier' => ['Suppliers', $crud, $balance + ['internal' => 'Internal suppliers', 'external' => 'External suppliers'], 'accounts'],
                 'cash' => ['Cash boxes', $crud, $balance, 'accounts'],
                 'bank' => ['Banks', $crud, $balance, 'accounts'],
                 'sarafi' => ['Sarafi', $crud, $balance, 'accounts'],
@@ -214,7 +220,7 @@ class Access
             }
             foreach (array_keys($extras) as $extra) {
                 // seeing balances, costs and values came with "view"; doing things (deliver, receive ...) with "manage"
-                if ($level === 'manage' || in_array($extra, ['balance', 'cost', 'value', 'salary'], true)) {
+                if ($level === 'manage' || in_array($extra, self::SEEING, true)) {
                     $names[] = $key.'.'.$extra;
                 }
             }
@@ -230,6 +236,10 @@ class Access
                 'production' => ['lists'],
                 default => [],
             }));
+        }
+        // purchases, payments and reports show suppliers: whoever had them saw every kind
+        if (in_array($module, ['purchases', 'money', 'reports'], true)) {
+            $names = array_merge($names, ['supplier.internal', 'supplier.external']);
         }
 
         return $names;
@@ -249,7 +259,7 @@ class Access
                 continue;
             }
             foreach (array_merge($actions, array_keys($extras)) as $action) {
-                if (($m[2] === 'view' || ! in_array($action, ['view', 'print', 'balance', 'cost', 'value', 'salary'], true)) && self::has($user, $key.'.'.$action)) {
+                if (($m[2] === 'view' || ! in_array($action, array_merge(['view', 'print'], self::SEEING), true)) && self::has($user, $key.'.'.$action)) {
                     return true;
                 }
             }
@@ -276,6 +286,23 @@ class Access
         self::$granted[$id] ??= array_flip($user->getAllPermissions()->pluck('name')->all());
 
         return isset(self::$granted[$id][$permission]);
+    }
+
+    /**
+     * The kinds of supplier the signed-in person may see, or null when they see them all
+     * (the Administrator, both permissions, or no one signed in: the system's own work).
+     *
+     * @return list<string>|null
+     */
+    public static function supplierKinds(?User $user = null): ?array
+    {
+        $user ??= auth()->user();
+        if (! $user instanceof User || $user->isAdmin()) {
+            return null;
+        }
+        $kinds = array_values(array_filter(array_keys(self::SUPPLIER_KINDS), fn ($kind) => self::has($user, 'supplier.'.$kind)));
+
+        return count($kinds) === count(self::SUPPLIER_KINDS) ? null : $kinds;
     }
 
     /** Forget what was worked out (a new request, or permissions were changed). */
@@ -476,7 +503,7 @@ class Access
     {
         static $types = [];
 
-        return ($types[$id] ??= (string) JournalEntry::whereKey($id)->value('type')) === 'expense' ? 'expense' : 'money';
+        return ($types[$id] ??= (string) JournalEntry::withoutGlobalScope('supplier_kind')->whereKey($id)->value('type')) === 'expense' ? 'expense' : 'money';
     }
 
     private static function anyReport(?User $user): bool

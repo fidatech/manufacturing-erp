@@ -35,7 +35,7 @@ class PartyCodes
     public static function ofSameName(Account $account): ?string
     {
         $holder = AccountCodes::holder((string) $account->name);
-        foreach (Account::where('account_type_id', $account->account_type_id)->whereNotNull('party_code')
+        foreach (Account::withoutGlobalScopes()->where('account_type_id', $account->account_type_id)->whereNotNull('party_code')
             ->when($account->exists, fn ($q) => $q->whereKeyNot($account->id))->get(['name', 'party_code']) as $other) {
             if (AccountCodes::holder($other->name) === $holder) {
                 return $other->party_code;
@@ -49,7 +49,7 @@ class PartyCodes
     public static function next(string $prefix): string
     {
         $highest = 0;
-        foreach (Account::where('party_code', 'like', $prefix.'%')->pluck('party_code') as $code) {
+        foreach (Account::withoutGlobalScopes()->where('party_code', 'like', $prefix.'%')->pluck('party_code') as $code) {
             if (preg_match('/^'.preg_quote($prefix, '/').'(\d+)$/i', $code, $found)) {
                 $highest = max($highest, (int) $found[1]);
             }
@@ -63,7 +63,7 @@ class PartyCodes
     {
         $holder = AccountCodes::holder((string) $account->name);
 
-        return Account::where('account_type_id', $account->account_type_id)->where('party_code', $code)
+        return Account::withoutGlobalScopes()->where('account_type_id', $account->account_type_id)->where('party_code', $code)
             ->when($account->exists, fn ($q) => $q->whereKeyNot($account->id))->get(['name'])
             ->contains(fn (Account $other) => AccountCodes::holder($other->name) !== $holder);
     }

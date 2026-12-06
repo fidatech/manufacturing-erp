@@ -90,6 +90,7 @@ class AccountController extends CrudController
         return Account::query()->where('account_type_id', $this->type()->id)->whereNull('system_key')
             ->when($currency > 0, fn (Builder $query) => $query->where('currency_id', $currency))
             ->when(in_array($request->query('active'), ['yes', 'no'], true), fn (Builder $query) => $query->where('is_active', $request->query('active') === 'yes'))
+            ->when($this->type()->key === 'supplier' && array_key_exists((string) $request->query('kind'), \App\Support\Access::SUPPLIER_KINDS), fn (Builder $query) => $query->where('supplier_kind', (string) $request->query('kind')))
             ->when($this->type()->key === 'customer' && $request->filled('category'), fn (Builder $query) => $query->where('meta->category', (string) $request->query('category')))
             // debit = the balance is on the debit side (they owe us, we have it); credit = the other way round
             ->when(in_array($side, ['debit', 'credit'], true), fn (Builder $query) => $query->whereIn('id', function ($lines) use ($side) {
@@ -109,6 +110,9 @@ class AccountController extends CrudController
                 'options' => ['debit' => __('Debit').' · '.$sides['debit'], 'credit' => __('Credit').' · '.$sides['credit']]],
             ['name' => 'active', 'label' => __('Active and not active'), 'value' => (string) $request->query('active'), 'options' => ['yes' => __('Active'), 'no' => __('Not active')]],
         ];
+        if ($this->type()->key === 'supplier' && \App\Support\Access::supplierKinds() === null) {
+            $filters[] = ['name' => 'kind', 'label' => __('Internal and external'), 'value' => (string) $request->query('kind'), 'options' => array_map(fn ($label) => __($label), \App\Support\Access::SUPPLIER_KINDS)];
+        }
         if ($this->type()->key === 'customer') {
             $filters[] = ['name' => 'category', 'label' => __('All categories'), 'value' => (string) $request->query('category'), 'options' => \App\Models\Lookup::options('customer_category')];
         }
@@ -135,6 +139,15 @@ class AccountController extends CrudController
                 'placeholder' => __('Automatic: :code', ['code' => $record?->party_code ?: \App\Support\PartyCodes::next($prefix)]),
                 'title' => __('Leave empty for the next code.')];
         }
+        if ($type->key === 'supplier') {
+            $kinds = array_map(fn ($label) => __($label), \App\Support\Access::SUPPLIER_KINDS);
+            if (($allowed = \App\Support\Access::supplierKinds()) !== null) {
+                $kinds = array_intersect_key($kinds, array_flip($allowed));
+            }
+            $fields[] = ['name' => 'supplier_kind', 'label' => 'Supplier type', 'type' => 'select', 'options' => $kinds,
+                'default' => count($kinds) === 1 ? array_key_first($kinds) : null,
+                'rules' => ['nullable', 'in:'.implode(',', array_keys($kinds))], 'col' => 6] + $details;
+        }
         if ($type->is_party) {
             // an employee: name | phone | address, then father name | gender | tazkira
             $three = $type->key === 'employee';
@@ -145,7 +158,7 @@ class AccountController extends CrudController
             if ($hasCompany) {
                 $fields[] = ['name' => 'company', 'label' => 'Company name', 'rules' => ['nullable', 'string', 'max:255'], 'col' => $prefix ? 8 : 6];
             }
-            $fields[] = ['name' => 'address', 'label' => 'Address', 'rules' => ['nullable', 'string', 'max:255'], 'col' => match (true) { $prefix !== null => 8, $three => 4, $hasCompany => 6, default => 12 }];
+            $fields[] = ['name' => 'address', 'label' => 'Address', 'rules' => ['nullable', 'string', 'max:255'], 'col' => match (true) { $prefix !== null => 8, $three => 4, $type->key === 'supplier' => 12, $hasCompany => 6, default => 12 }];
         }
 
         foreach (self::extraFields($type->key) as $field) {
@@ -284,6 +297,9 @@ class AccountController extends CrudController
 
         if ($type->is_party) {
             $columns['Phone'] = fn (Account $a) => $a->phone;
+        }
+        if ($type->key === 'supplier') {
+            $columns['Supplier type'] = fn (Account $a) => __(\App\Support\Access::SUPPLIER_KINDS[$a->supplier_kind ?? 'internal'] ?? '');
         }
         if ($type->key === 'customer') {
             $columns['Category'] = fn (Account $a) => $a->metaValue('category');

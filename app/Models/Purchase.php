@@ -11,6 +11,12 @@ class Purchase extends Model
 {
     use Audited;
 
+    protected static function booted(): void
+    {
+        // what touches a supplier the signed-in person may not see is not there for them (App\Support\SupplierPrivacy)
+        static::addGlobalScope('supplier_kind', fn ($query) => \App\Support\SupplierPrivacy::bySupplier($query));
+    }
+
     protected $guarded = [];
 
     protected $casts = ['date' => 'date:Y-m-d', 'received_date' => 'date:Y-m-d'];

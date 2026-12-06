@@ -85,7 +85,7 @@ class PermissionTest extends TestCase
         $this->get(route('dashboard'))->assertSee('Sales today')->assertDontSee('Money we have');
 
         // a switch given to this one person on top of the role
-        $user->givePermissionTo('supplier.view');
+        $user->givePermissionTo(['supplier.view', 'supplier.internal']);
         $this->get(route('accounts.index', ['type' => 'supplier']))->assertOk()->assertSee('Javed');
     }
 

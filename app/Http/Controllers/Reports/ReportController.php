@@ -201,6 +201,7 @@ class ReportController extends Controller
             ->when($filters['account'] ?? null, fn ($q, $id) => $q->where('journal_lines.account_id', $id))
             ->when($filters['currency'] ?? null, fn ($q, $id) => $q->where('accounts.currency_id', $id))
             ->when($filters['q'] ?? null, fn ($q, $term) => $q->where(fn ($w) => $w->where('journal_entries.number', 'like', "%$term%")->orWhere('journal_entries.description', 'like', "%$term%")->orWhere('journal_entries.reference', 'like', "%$term%")));
+        \App\Support\SupplierPrivacy::entries($query->getQuery());
 
         // totals of each module, in the main currency
         $summary = (clone $query)->groupBy('journal_entries.type')
@@ -309,9 +310,9 @@ class ReportController extends Controller
         [$from, $to] = $this->dates($request);
 
         $sign = "CASE WHEN purchases.type = 'return' THEN -1 ELSE 1 END";
-        $lines = fn () => DB::table('purchase_lines')->join('purchases', 'purchases.id', '=', 'purchase_lines.purchase_id')
+        $lines = fn () => tap(DB::table('purchase_lines')->join('purchases', 'purchases.id', '=', 'purchase_lines.purchase_id')
             ->whereIn('purchases.type', ['invoice', 'return'])->where('purchases.status', 'posted')
-            ->whereDate('purchases.date', '>=', $from)->whereDate('purchases.date', '<=', $to);
+            ->whereDate('purchases.date', '>=', $from)->whereDate('purchases.date', '<=', $to), fn ($q) => \App\Support\SupplierPrivacy::bySupplier($q, 'purchases.supplier_id'));
 
         $byItem = $lines()->join('items', 'items.id', '=', 'purchase_lines.item_id')->groupBy('items.id', 'items.name', 'items.code')
             ->selectRaw("items.name as name, items.code as code, SUM(purchase_lines.qty * $sign) as qty, SUM(purchase_lines.total * 1.0 / purchases.rate * $sign) as amount")

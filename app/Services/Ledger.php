@@ -123,7 +123,7 @@ class Ledger
     /** Cancel every entry that a paper (sale, purchase, payroll ...) created. */
     public static function voidSource(Model $source): void
     {
-        JournalEntry::where('source_type', $source->getMorphClass())
+        JournalEntry::withoutGlobalScope('supplier_kind')->where('source_type', $source->getMorphClass())
             ->where('source_id', $source->getKey())
             ->whereNull('voided_at')
             ->get()

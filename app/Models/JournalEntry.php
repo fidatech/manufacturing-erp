@@ -9,6 +9,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class JournalEntry extends Model
 {
+
+    protected static function booted(): void
+    {
+        // what touches a supplier the signed-in person may not see is not there for them (App\Support\SupplierPrivacy)
+        static::addGlobalScope('supplier_kind', fn ($query) => \App\Support\SupplierPrivacy::entries($query));
+    }
     protected $guarded = [];
 
     protected $casts = ['date' => 'date:Y-m-d', 'voided_at' => 'datetime'];

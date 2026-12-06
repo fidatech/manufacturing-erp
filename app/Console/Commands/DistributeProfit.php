@@ -63,7 +63,7 @@ class DistributeProfit extends Command
     /** Every month from the first entry in the books to last month, oldest first: ['2026-10', '2026-11']. */
     public static function endedMonths(): array
     {
-        $first = \App\Models\JournalEntry::whereNull('voided_at')->where('type', '!=', 'profit')->min('date');
+        $first = \App\Models\JournalEntry::withoutGlobalScope('supplier_kind')->whereNull('voided_at')->where('type', '!=', 'profit')->min('date');
         if (! $first) {
             return [];
         }

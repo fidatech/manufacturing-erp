@@ -115,7 +115,7 @@ table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px s
             <td colspan="2" class="rtl big" style="border-left:0">تاریخ:</td>
         </tr>
         <tr>
-            <td class="c val" style="height:42px;border-right:0" dir="ltr">{{ $sale->number }}</td>
+            <td class="c val" style="height:42px;border-right:0" dir="ltr">{{ $sale->bill_no ?: $sale->number }}</td>
             <td colspan="2" class="rtl big" style="border-left:0">بل نمبر:</td>
         </tr>
 

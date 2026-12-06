@@ -34,7 +34,7 @@
                     <select class="form-select" id="f-supplier" name="supplier_id" {{ quick_add('accounts', __('New supplier'), 'accounts.create', ['type' => 'supplier']) }} @required($type !== 'request') data-search data-party>
                         <option value="">{{ $type === 'request' ? __('Not chosen yet') : __('Choose…') }}</option>
                         @foreach ($suppliers as $supplier)
-                            <option value="{{ $supplier->id }}" data-cur="{{ $supplier->currency->code }}" @selected((string) old('supplier_id', $from?->supplier_id) === (string) $supplier->id)>{{ $supplier->name }} ({{ $supplier->currency->code }})</option>
+                            <option value="{{ $supplier->id }}" data-cur="{{ $supplier->currency->code }}" @selected((string) old('supplier_id', $from?->supplier_id) === (string) $supplier->id)>{{ $supplier->name }} ({{ $supplier->currency->code }}) · {{ __(\App\Support\Access::SUPPLIER_KINDS[$supplier->supplier_kind ?? 'internal'] ?? '') }}</option>
                         @endforeach
                     </select>
                     <div class="form-text">{{ __('Prices are in the currency of the supplier\'s account.') }}</div>

@@ -54,11 +54,12 @@
                 @if ($type !== 'return')
                     <div class="col-12 col-md-3">
                         <label class="form-label" for="f-quote">{{ __('Quotation number') }}</label>
-                        <input type="text" class="form-control" id="f-quote" name="quotation_no" value="{{ old('quotation_no', $from?->quotation_no ?? ($from?->type === 'quotation' ? $from->number : null)) }}" maxlength="60">
+                        <input type="text" class="form-control" id="f-quote" name="quotation_no" value="{{ old('quotation_no', $from?->quotation_no ?? ($from?->type === 'quotation' ? $from->number : null)) }}" maxlength="60" placeholder="{{ $type === 'quotation' ? __('Automatic: the number of this quotation') : __('From the quotation, if there is one') }}">
                     </div>
                     <div class="col-12 col-md-3">
                         <label class="form-label" for="f-bill">{{ __('Bill number') }}</label>
-                        <input type="text" class="form-control" id="f-bill" name="bill_no" value="{{ old('bill_no', $from?->bill_no) }}" maxlength="60">
+                        <input type="text" class="form-control" id="f-bill" name="bill_no" value="{{ old('bill_no', $from?->bill_no) }}" maxlength="60" @if ($type === 'invoice') placeholder="{{ __('Automatic: :n', ['n' => \App\Services\Sequence::peek('bill', \App\Services\SaleService::lastBillNo())]) }}" @endif>
+                        @if ($type === 'invoice')<div class="form-text">{{ __('Leave empty for the next number.') }}</div>@endif
                     </div>
                 @endif
             </div>

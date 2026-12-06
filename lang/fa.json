@@ -1401,5 +1401,15 @@
     "the login is filled in, just press Sign in. Everything can be tried; all data goes back to the demo data every 24 hours.": "ایمیل و رمز پر شده است، فقط «ورود» را بزنید. همه چیز را امتحان کرده می‌توانید؛ تمام معلومات هر ۲۴ ساعت دوباره به حالت نمایشی برمی‌گردد.",
     "every name and figure is invented. Try anything: all data goes back to the demo data every 24 hours.": "همه نام‌ها و ارقام ساختگی است. هر چیزی را امتحان کنید: تمام معلومات هر ۲۴ ساعت دوباره به حالت نمایشی برمی‌گردد.",
     "Want this for your factory? Contact Fida Technologies": "این سیستم را برای فابریکه خود می‌خواهید؟ با فدا تکنالوجیز تماس بگیرید",
-    "This is a demo: the demo login, its password and the company details cannot be changed. Everything else can be tried, and the data is reset every 24 hours.": "این نسخه نمایشی است: ورود نمایشی، رمز آن و معلومات شرکت تغییر داده نمی‌شود. باقی همه چیز را امتحان کرده می‌توانید و معلومات هر ۲۴ ساعت دوباره تنظیم می‌شود."
+    "This is a demo: the demo login, its password and the company details cannot be changed. Everything else can be tried, and the data is reset every 24 hours.": "این نسخه نمایشی است: ورود نمایشی، رمز آن و معلومات شرکت تغییر داده نمی‌شود. باقی همه چیز را امتحان کرده می‌توانید و معلومات هر ۲۴ ساعت دوباره تنظیم می‌شود.",
+    "Internal": "داخلی",
+    "External": "خارجی",
+    "Internal suppliers": "تأمین‌کنندگان داخلی",
+    "External suppliers": "تأمین‌کنندگان خارجی",
+    "Supplier type": "نوع تأمین‌کننده",
+    "Internal and external": "داخلی و خارجی",
+    "Automatic: :n": "خودکار: :n",
+    "Leave empty for the next number.": "برای شماره بعدی خالی بگذارید.",
+    "Automatic: the number of this quotation": "خودکار: شماره همین نرخنامه",
+    "From the quotation, if there is one": "از نرخنامه، اگر باشد"
 }

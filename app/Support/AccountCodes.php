@@ -61,7 +61,7 @@ class AccountCodes
         // "Cash USD" and "Cash AFN" are one name too: a currency at the end of a name does not count.
         $number = null;
         $holder = self::holder((string) $account->name);
-        $others = Account::where('account_type_id', $account->account_type_id)->whereNotNull('code')->where('code', 'like', $prefix.'-%')
+        $others = Account::withoutGlobalScopes()->where('account_type_id', $account->account_type_id)->whereNotNull('code')->where('code', 'like', $prefix.'-%')
             ->when($account->exists, fn ($q) => $q->whereKeyNot($account->id))->get(['name', 'code']);
         foreach ($others as $other) {
             if (self::holder($other->name) === $holder && preg_match('/^'.$prefix.'-(\d+)/', $other->code, $found)) {
@@ -96,7 +96,7 @@ class AccountCodes
     private static function nextNumber(string $prefix): int
     {
         $highest = 0;
-        foreach (Account::where('code', 'like', $prefix.'-%')->pluck('code') as $code) {
+        foreach (Account::withoutGlobalScopes()->where('code', 'like', $prefix.'-%')->pluck('code') as $code) {
             if (preg_match('/^'.$prefix.'-(\d+)/', $code, $found)) {
                 $highest = max($highest, (int) $found[1]);
             }
@@ -107,6 +107,6 @@ class AccountCodes
 
     private static function taken(string $code, Account $account): bool
     {
-        return Account::where('code', $code)->when($account->exists, fn ($q) => $q->whereKeyNot($account->id))->exists();
+        return Account::withoutGlobalScopes()->where('code', $code)->when($account->exists, fn ($q) => $q->whereKeyNot($account->id))->exists();
     }
 }

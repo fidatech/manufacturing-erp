@@ -40,7 +40,7 @@ class ProfitService
 
     public static function sharedEntry(string $month): ?JournalEntry
     {
-        return JournalEntry::where('type', 'profit')->where('reference', self::reference($month))->whereNull('voided_at')->first();
+        return JournalEntry::withoutGlobalScope('supplier_kind')->where('type', 'profit')->where('reference', self::reference($month))->whereNull('voided_at')->first();
     }
 
     /**

@@ -276,7 +276,7 @@ class TradeTest extends TestCase
         $this->get(route('sales.show', ['id' => $sale->id]))->assertOk()->assertSee('Mango KC9012');
         // the printed bill is laid out like the client's own paper bill: 15 numbered lines, Dari labels, totals
         $this->get(route('sales.print', ['id' => $sale->id]))->assertOk()
-            ->assertSeeInOrder(['27/10/2026', 'تاریخ:', $sale->number, 'بل نمبر:', 'شماره تماس گیرنده:', '0790000000', 'اسم مشتری:', 'Shaheer', 'ادرس گیرنده:', 'Takhar'])
+            ->assertSee('dir="ltr">'.$sale->bill_no.'</td>', false)->assertSeeInOrder(['27/10/2026', 'تاریخ:', 'بل نمبر:', 'شماره تماس گیرنده:', '0790000000', 'اسم مشتری:', 'Shaheer', 'ادرس گیرنده:', 'Takhar'])
             ->assertSeeInOrder(['جمله شد', 'قیمت', 'تعداد', 'واحد', 'تفصیلات', 'شماره'])
             ->assertSeeInOrder(['975', '65', '15', 'Mango KC9012', '>1<'], false)
             ->assertSeeInOrder(['>15<', '975', 'مجموع شد', 'امضا / مهر', 'رسید', '255', 'باقی مانده', '1,230', 'مجموع کل', 'شماره ترانسپورت:'], false);

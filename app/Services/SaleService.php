@@ -63,16 +63,21 @@ class SaleService
                 throw new UserError(__('Choose where the received money was put.'));
             }
 
+            // a quotation is its own quotation number; every sales bill gets the next bill number, unless one was typed
+            $number = Sequence::next(self::PREFIX[$type]);
+            $quotationNo = trim((string) ($data['quotation_no'] ?? '')) ?: ($type === 'quotation' ? $number : null);
+            $billNo = trim((string) ($data['bill_no'] ?? '')) ?: ($type === 'invoice' ? Sequence::count('bill', self::lastBillNo()) : null);
+
             $sale = Sale::create([
                 'type' => $type,
-                'number' => Sequence::next(self::PREFIX[$type]),
+                'number' => $number,
                 'date' => $date,
                 'customer_id' => $customer->id,
                 'warehouse_id' => $data['warehouse_id'],
                 'currency_id' => $customer->currency_id,
                 'rate' => $rate,
-                'quotation_no' => $data['quotation_no'] ?? null,
-                'bill_no' => $data['bill_no'] ?? null,
+                'quotation_no' => $quotationNo,
+                'bill_no' => $billNo,
                 'status' => in_array($type, self::OPEN_TYPES, true) ? 'open' : 'posted',
                 'subtotal' => $subtotal,
                 'discount' => $discount,
@@ -160,5 +165,12 @@ class SaleService
             Ledger::voidSource($sale);
             $sale->update(['status' => 'cancelled']);
         });
+    }
+
+    /** The highest bill number typed so far (numbers only), so the automatic ones carry on after it. */
+    public static function lastBillNo(): int
+    {
+        return (int) Sale::query()->withoutGlobalScopes()->whereNotNull('bill_no')->pluck('bill_no')
+            ->filter(fn ($n) => ctype_digit((string) $n) && strlen((string) $n) < 10)->max();
     }
 }

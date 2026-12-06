@@ -489,6 +489,8 @@ var row = box.closest('[data-perm-row]');
 if (!row) return;
 var view = $('input[data-perm="view"]', row);
 if (box.checked && view && box !== view && !view.disabled) view.checked = true;
+var kinds = $$('input[data-perm="internal"], input[data-perm="external"]', row);
+if (box === view && box.checked && kinds.length && !kinds.some(function (b) { return b.checked; })) kinds.forEach(function (b) { b.checked = true; });
 if (!box.checked && box === view) boxes(row).forEach(function (b) { b.checked = false; });
 };
 grid.addEventListener('change', function (e) {
