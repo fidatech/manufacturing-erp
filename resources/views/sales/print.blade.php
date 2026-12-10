@@ -7,14 +7,15 @@
 <title>{{ $title }}</title>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:16px;font:14px/1.45 system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;color:#111;background:#f3f4f6}
-.sheet{max-width:800px;margin:0 auto;background:#fff;padding:24px;border:1px solid #d1d5db}
+.sheet{max-width:800px;margin:0 auto;background:#fff;padding:24px;border:1px solid #d1d5db;display:flex;flex-direction:column;aspect-ratio:194/277}
+tr{break-inside:avoid;page-break-inside:avoid}thead{display:table-header-group}.sign,.totals{break-inside:avoid}
 .head{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:12px}
 .head h1{margin:0;font-size:22px}.head .fa{font-size:18px;font-weight:700}.muted{color:#555;font-size:12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;margin-bottom:12px}.grid div{display:flex;justify-content:space-between;border-bottom:1px dotted #9ca3af;padding:3px 0}
 table{width:100%;border-collapse:collapse}th,td{border:1px solid #111;padding:6px 8px;text-align:left}th{background:#f3f4f6;font-size:12px}
 .r{text-align:right}.c{text-align:center}.totals{width:50%;margin-left:auto;margin-top:12px}.totals td:first-child{background:#f3f4f6}
 .sign{display:flex;justify-content:space-between;margin-top:48px}.sign div{position:relative;border-top:1px solid #111;padding-top:4px;min-width:180px;text-align:center}
-.note{margin-top:16px;text-align:center;font-size:12px}.bar{max-width:800px;margin:0 auto 12px;display:flex;gap:8px}
+.note{margin-top:auto;padding-top:24px;text-align:center;font-size:12px}.note-in{border-top:1px solid #111;padding-top:6px}.bar{max-width:800px;margin:0 auto 12px;display:flex;gap:8px}
 .bar button,.bar a{font:inherit;padding:8px 14px;border:1px solid #111;background:#fff;color:#111;text-decoration:none;cursor:pointer}
 .void{color:#b91c1c;font-weight:700;border:2px solid #b91c1c;padding:4px 10px;display:inline-block;margin-bottom:8px}
 [dir=rtl]{unicode-bidi:isolate}
@@ -121,13 +122,21 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #111;padding:6p
         <div><span>Driver · <span dir="rtl">راننده</span></span><strong>{{ $sale->driver }}</strong></div>
     </div>
 
-    <div class="sign">
-        @if (\App\Models\User::signs($maker = \App\Models\User::maker($sale)))<div>@include('partials.signature', ['maker' => $maker])Signature / Stamp · <span dir="rtl">امضا / مهر</span></div>@else<span></span>@endif
-        <div>Received by · <span dir="rtl">تسلیم شد</span></div>
-    </div>
+    @php
+        // the delivery note's boxes can be turned off (Company settings); the signature also by its maker
+        $maker = \App\Models\User::maker($sale);
+        $signBox = \App\Models\User::signs($maker) && (! $delivery || paper_box('dn', 'signature'));
+        $receivedBox = ! $delivery || paper_box('dn', 'received');
+    @endphp
+    @if ($signBox || $receivedBox)
+        <div class="sign">
+            @if ($signBox)<div>@include('partials.signature', ['maker' => $maker])Signature / Stamp · <span dir="rtl">امضا / مهر</span></div>@else<span></span>@endif
+            @if ($receivedBox)<div>Received by · <span dir="rtl">تسلیم شد</span></div>@endif
+        </div>
+    @endif
 
     @if (setting('invoice_note'))
-        <div class="note" dir="auto">{{ setting('invoice_note') }}</div>
+        <div class="note" dir="auto"><div class="note-in">{{ setting('invoice_note') }}</div></div>
     @endif
 </div>
 </body>

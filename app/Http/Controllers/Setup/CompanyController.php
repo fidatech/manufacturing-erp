@@ -34,6 +34,14 @@ class CompanyController extends Controller
             'hasInvoiceLogo' => (bool) self::logoPath(self::INVOICE_LOGO), 'hasInvoiceQr' => (bool) self::logoPath(self::INVOICE_QR)]);
     }
 
+    /** Signature boxes of the delivery note and the goods received note, each on or off. */
+    public const PAPER_BOXES = [
+        'paper.dn.signature' => 'Delivery note: signature / stamp',
+        'paper.dn.received' => 'Delivery note: received by',
+        'paper.grn.signature' => 'Goods received note (GRN): signature / stamp',
+        'paper.grn.received' => 'Goods received note (GRN): received by',
+    ];
+
     public function update(Request $request): RedirectResponse
     {
         Gate::authorize('setup.manage');
@@ -59,6 +67,10 @@ class CompanyController extends Controller
         }
 
         Setting::updateOrCreate(['key' => 'app_font'], ['value' => $data['app_font'] ?? null]);
+        // which signature boxes the delivery note and the GRN carry
+        foreach (self::PAPER_BOXES as $key => $label) {
+            Setting::updateOrCreate(['key' => $key], ['value' => $request->boolean(str_replace('.', '_', $key)) ? '1' : '0']);
+        }
 
         $this->keepLogo($request, 'logo', 'remove_logo', self::LOGO);
         $this->keepLogo($request, 'print_logo', 'remove_print_logo', self::PRINT_LOGO);

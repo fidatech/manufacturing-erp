@@ -1453,5 +1453,12 @@
     "No tests in these days.": "در این روزها آزمایشی نیست.",
     "Choose the raw material that was tested.": "مواد خامی را که آزمایش شد انتخاب کنید.",
     "Choose the batch, or the product that was tested.": "بچ یا محصولی را که آزمایش شد انتخاب کنید.",
-    "Every lab test, kind by kind: final products, semi-final products, raw materials.": "همه آزمایش‌ها، نوع به نوع: محصولات نهایی، نیمه‌نهایی، مواد خام."
+    "Every lab test, kind by kind: final products, semi-final products, raw materials.": "همه آزمایش‌ها، نوع به نوع: محصولات نهایی، نیمه‌نهایی، مواد خام.",
+    "Printed papers": "کاغذهای چاپی",
+    "Turn off a box the paper should not carry: the box and its label are left off.": "خانه‌ای را که کاغذ نباید داشته باشد خاموش کنید: خانه و نوشته آن حذف می‌شود.",
+    "Delivery note: signature / stamp": "تحویل‌نامه: امضا / مهر",
+    "Delivery note: received by": "تحویل‌نامه: تسلیم شد",
+    "Goods received note (GRN): signature / stamp": "رسید اجناس (GRN): امضا / مهر",
+    "Goods received note (GRN): received by": "رسید اجناس (GRN): تسلیم شد",
+    "Preparing the paper…": "کاغذ آماده می‌شود…"
 }

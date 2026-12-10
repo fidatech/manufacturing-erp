@@ -1,6 +1,20 @@
 @extends(request()->boolean('print') ? 'layouts.print' : 'layouts.app', ['title' => $title])
 
 @php $printMaker = \App\Models\User::maker($purchase); @endphp
+{{-- the purchase / GRN paper: the maker's signature or stamp and the store keeper's 'received by', each switchable (Company settings) --}}
+@section('sign')
+    @php
+        $signBox = \App\Models\User::signs($printMaker) && paper_box('grn', 'signature');
+        $receivedBox = paper_box('grn', 'received');
+    @endphp
+    @if ($signBox || $receivedBox)
+        <div class="paper-sign">
+            @if ($signBox)<div>@include('partials.signature', ['maker' => $printMaker]){{ __('Signature / Stamp') }}@if ($printMaker) · {{ $printMaker->name }}@endif</div>@else<div style="border:0"></div>@endif
+            @if ($receivedBox)<div>{{ __('Received by') }}</div>@endif
+        </div>
+    @endif
+@endsection
+
 @section('content')
 <x-page-header :title="$title" icon="cart-flatbed" :crumbs="[[\App\Http\Controllers\Trade\PurchaseController::names()[$purchase->type], route('purchases.index', ['type' => $purchase->type])], [$purchase->number]]">
     <a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" data-print target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print') }}</a>

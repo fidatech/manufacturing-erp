@@ -24,6 +24,11 @@
     var tell = function (message) { if (inFrame) window.parent.postMessage(message, window.location.origin); };
     var hand = function (blob) {
         if (inFrame) { tell({ type: 'erp-pdf', name: name, blob: blob }); return; }
+        // iPhone and iPad: the PDF opens in the tab, to print or share from there
+        if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+            window.location.href = URL.createObjectURL(blob);
+            return;
+        }
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = name;

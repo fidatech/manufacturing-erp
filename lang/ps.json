@@ -1453,5 +1453,12 @@
     "No tests in these days.": "په دې ورځو کې ازموینه نشته.",
     "Choose the raw material that was tested.": "هغه خام مواد وټاکئ چې وازمویل شول.",
     "Choose the batch, or the product that was tested.": "هغه بچ یا محصول وټاکئ چې وازمویل شو.",
-    "Every lab test, kind by kind: final products, semi-final products, raw materials.": "ټولې ازموینې، ډول په ډول: وروستي، نیمه وروستي محصولات، خام مواد."
+    "Every lab test, kind by kind: final products, semi-final products, raw materials.": "ټولې ازموینې، ډول په ډول: وروستي، نیمه وروستي محصولات، خام مواد.",
+    "Printed papers": "چاپي پاڼې",
+    "Turn off a box the paper should not carry: the box and its label are left off.": "هغه خانه بنده کړئ چې پاڼه یې باید ونه لري: خانه او لیکنه یې لرې کېږي.",
+    "Delivery note: signature / stamp": "د سپارلو پاڼه: لاسلیک / مهر",
+    "Delivery note: received by": "د سپارلو پاڼه: ترلاسه کوونکی",
+    "Goods received note (GRN): signature / stamp": "د توکو ترلاسه کولو پاڼه (GRN): لاسلیک / مهر",
+    "Goods received note (GRN): received by": "د توکو ترلاسه کولو پاڼه (GRN): ترلاسه کوونکی",
+    "Preparing the paper…": "پاڼه چمتو کېږي…"
 }

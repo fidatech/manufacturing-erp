@@ -1,6 +1,7 @@
 {{--
     The printed sales bill, laid out like the client's own Excel bill (invoice_sample.xlsx):
-    seven columns, the logo across the top, contact details with a QR code, 15 lines, totals and signature.
+    seven columns, the logo across the top, contact details with a QR code, the lines, totals and signature,
+    and the note at the foot of the page. One A4 page; a long bill runs on to more pages, the item heading repeated.
     Black and white only, so it prints and photocopies cleanly.
 --}}
 @php
@@ -11,7 +12,7 @@
     $unit = fn ($line) => $line->item->unit->name ?: $line->item->unit->symbol;
     // what the customer owes after this bill = this bill - received + what was owed before
     $grand = Num::add(Num::sub($sale->total, $sale->received), $sale->previous_balance);
-    $rows = max(15, $sale->lines->count());
+    $rows = $sale->lines->count();
     $emails = array_filter([setting('company_email'), setting('company_email_2')]);
 @endphp
 <!DOCTYPE html>
@@ -26,7 +27,12 @@
 body{margin:0;padding:16px;background:#e5e7eb;color:#000;font:700 14px/1.3 system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .bar{max-width:794px;margin:0 auto 12px;display:flex;gap:8px}
 .bar button,.bar a{font:inherit;padding:8px 14px;border:1px solid #000;background:#fff;color:#000;text-decoration:none;cursor:pointer}
-.sheet{position:relative;max-width:794px;margin:0 auto;background:#fff;padding:22px}
+.sheet{position:relative;max-width:794px;margin:0 auto;background:#fff;padding:22px;display:flex;flex-direction:column;aspect-ratio:194/279}
+.bill.items{margin-top:8px}
+.bill tr{break-inside:avoid;page-break-inside:avoid}
+.bill tbody.sums{break-inside:avoid;page-break-inside:avoid}
+.bill thead{display:table-header-group}
+.foot-note{margin-top:auto;padding:8px 16px 0;border-top:1.5px solid #000;text-align:center;direction:rtl;font-size:11.5px;line-height:1.6;overflow-wrap:anywhere}
 table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px solid #000}
 .bill td{border:1px solid #000;padding:2px 6px;vertical-align:middle;overflow:hidden}
 .bill .rtl{direction:rtl;text-align:right}
@@ -59,7 +65,7 @@ table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px s
 .note{text-align:center;direction:rtl;font-size:11.5px;line-height:1.6;padding:6px 16px!important;min-height:28px;white-space:normal;overflow-wrap:anywhere;overflow:visible!important}
 .void{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%) rotate(-18deg);border:5px solid #000;padding:8px 26px;font-size:46px;font-weight:900;opacity:.35;letter-spacing:4px;pointer-events:none}
 
-@media print{body{background:#fff;padding:0}.bar{display:none}.sheet{max-width:none;padding:0}}
+@media print{body{background:#fff;padding:0}.bar{display:none}.sheet{max-width:none;padding:0}.foot-note{break-inside:avoid}}
 </style>
 {{ \App\Support\Fonts::style() }}
 @include('partials.pdf')
@@ -129,9 +135,16 @@ table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px s
             <td colspan="3" class="rtl">اسم شرکت: <span class="val">{{ $sale->customer->company }}</span></td>
         </tr>
 
-        <tr class="gap"><td colspan="7"></td></tr>
+    </table>
 
-        <tr class="head thick-t">
+    {{-- the lines: on a long bill the heading comes again on every page, and no line is cut in two --}}
+    <table class="bill items">
+        <colgroup>
+            <col style="width:15.4%"><col style="width:12.5%"><col style="width:8.1%"><col style="width:8.1%">
+            <col style="width:25.1%"><col style="width:23.6%"><col style="width:7.2%">
+        </colgroup>
+        <thead>
+        <tr class="head">
             <td>جمله شد</td>
             <td>قیمت</td>
             <td>تعداد</td>
@@ -139,6 +152,8 @@ table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px s
             <td colspan="2">تفصیلات</td>
             <td>شماره</td>
         </tr>
+        </thead>
+        <tbody>
 
         @for ($i = 0; $i < $rows; $i++)
             @php
@@ -162,6 +177,7 @@ table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px s
                 <td class="c">{{ $i + 1 }}</td>
             </tr>
         @endfor
+        </tbody>
 
         @php
             $sums = [];
@@ -174,6 +190,7 @@ table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px s
             $sums[] = ['مجموع کل', $grand];
             $signRows = count($sums) - 1;
         @endphp
+        <tbody class="sums">
         @foreach ($sums as [$label, $amount])
             <tr class="sum @if ($loop->first) thick-t @endif">
                 <td><div class="money"><span>{{ $symbol }}</span><span>{{ Num::format($amount, 2, true) }}</span></div></td>
@@ -185,11 +202,12 @@ table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px s
                 @endif
             </tr>
         @endforeach
-
-        <tr>
-            <td colspan="7" class="note thick-t">{{ setting('invoice_note') }}</td>
-        </tr>
+        </tbody>
     </table>
+
+    @if (setting('invoice_note'))
+        <div class="foot-note">{{ setting('invoice_note') }}</div>
+    @endif
 </div>
 </body>
 </html>

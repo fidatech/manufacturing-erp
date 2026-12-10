@@ -160,3 +160,14 @@ if (! function_exists('upload_limit')) {
         return $limits ? min($limits) : 10 * 1024 * 1024;
     }
 }
+
+if (! function_exists('paper_box')) {
+    /**
+     * Whether a signature box is printed on a kind of paper (Company settings, "Printed papers"):
+     * $paper dn (delivery note) or grn (goods received note); $box signature or received. On unless turned off.
+     */
+    function paper_box(string $paper, string $box): bool
+    {
+        return setting('paper.'.$paper.'.'.$box, '1') !== '0';
+    }
+}

@@ -64,7 +64,7 @@ class SignatureTest extends TestCase
         $grn = \App\Services\PurchaseService::create(['type' => 'invoice', 'date' => '2026-11-10', 'supplier_id' => $supplier->id, 'warehouse_id' => Warehouse::first()->id,
             'lines' => [['item_id' => $item->id, 'qty' => 1, 'price' => 2]], 'received' => true]);
         $this->admin();
-        $this->get(route('purchases.show', ['id' => $grn->id, 'print' => 1]))->assertOk()->assertSee($picture, false)->assertSee('Prepared by');
+        $this->get(route('purchases.show', ['id' => $grn->id, 'print' => 1]))->assertOk()->assertSee($picture, false)->assertSee('Signature / Stamp')->assertSee('Received by');
 
         // the administrator sets or removes anyone's
         $this->admin();
@@ -93,6 +93,18 @@ class SignatureTest extends TestCase
         $this->admin();
         $this->post(route('users.signature.toggle', ['id' => $other->id]), ['signature_enabled' => 0])->assertSessionHas('success');
         $this->assertFalse($other->fresh()->signsPapers());
+
+        // delivery note and GRN: each box on or off in Company settings; off leaves the box and its label off
+        \App\Models\Setting::updateOrCreate(['key' => 'paper.dn.received'], ['value' => '0']);
+        app()->forgetInstance('erp.settings');
+        $sale = SaleService::create(['type' => 'invoice', 'date' => '2026-11-12', 'customer_id' => $customer->id, 'warehouse_id' => Warehouse::first()->id,
+            'lines' => [['item_id' => $item->id, 'qty' => 1, 'price' => 5]], 'made_later' => 1]);
+        $this->get(route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']))->assertOk()->assertDontSee('Received by')->assertSee('Signature / Stamp');
+        $this->put(route('company.update'), ['company_name' => 'Kanozay', 'paper_dn_signature' => '0', 'paper_dn_received' => '1', 'paper_grn_signature' => '1', 'paper_grn_received' => '0']);
+        $this->get(route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']))->assertSee('Received by')->assertDontSee('Signature / Stamp');
+        $this->get(route('purchases.show', ['id' => $grn->id, 'print' => 1]))->assertSee('Signature / Stamp')->assertDontSee('Received by');
+        // the bill has its own lines only: no empty rows
+        $this->assertSame(1, substr_count($this->get(route('sales.print', ['id' => $sale->id]))->getContent(), '<tr class="line">'));
 
         // only pictures
         $this->post(route('users.signature.update', ['id' => $seller->id]), ['signature' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')])->assertSessionHasErrors('signature');

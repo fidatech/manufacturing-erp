@@ -98,6 +98,22 @@
                 </div>
             @endif
         </div>
+
+        {{-- which signature boxes the delivery note and the GRN carry --}}
+        <h6 class="mt-4 mb-2">{{ __('Printed papers') }}</h6>
+        <p class="text-muted small mb-2">{{ __('Turn off a box the paper should not carry: the box and its label are left off.') }}</p>
+        <div class="row g-2">
+            @foreach (\App\Http\Controllers\Setup\CompanyController::PAPER_BOXES as $key => $label)
+                @php $field = str_replace('.', '_', $key); @endphp
+                <div class="col-12 col-md-6">
+                    <div class="form-check form-switch">
+                        <input type="hidden" name="{{ $field }}" value="0">
+                        <input class="form-check-input" type="checkbox" role="switch" id="f-{{ $field }}" name="{{ $field }}" value="1" @checked(setting($key, '1') !== '0')>
+                        <label class="form-check-label" for="f-{{ $field }}">{{ __($label) }}</label>
+                    </div>
+                </div>
+            @endforeach
+        </div>
     </div>
     @can('setup.manage')
         <div class="card-footer d-flex justify-content-end">

@@ -98,11 +98,15 @@ body{margin:0;padding:18px;background:#eef0f3;color:#111827;font-size:13px;-webk
     <div class="paper-body">
         @yield('content')
 
+        @hasSection('sign')
+            @yield('sign')
+        @else
         <div class="paper-sign">
             @if (\App\Models\User::signs($printMaker ?? null))<div>@include('partials.signature', ['maker' => $printMaker ?? null]){{ __('Prepared by') }}@if (! empty($printMaker)) · {{ $printMaker->name }}@endif</div>@endif
             <div>{{ __('Checked by') }}</div>
             <div>{{ __('Approved by') }}</div>
         </div>
+        @endif
         <div class="paper-foot">
             <span>{{ __('Printed on :date by :user', ['date' => fmt_date(today_iso()), 'user' => auth()->user()->name]) }}</span>
             <span>{{ $company }}</span>

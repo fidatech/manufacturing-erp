@@ -676,7 +676,15 @@
         url.searchParams.set('print', '1');
         busy(button, true);
 
-        if (button.hasAttribute('data-print')) {
+        // iPhone and iPad print every web page with its address and date on it: there Print makes the PDF
+        // and opens it in a new tab, to print from the share button with no address
+        var apple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var pdfTab = null;
+        if (button.hasAttribute('data-print') && apple) {
+            pdfTab = window.open('', '_blank');
+            if (pdfTab) { try { pdfTab.document.write('<p style="font:16px system-ui;padding:24px">' + ERP.escape(T.preparing || 'Preparing the paper…') + '</p>'); } catch (err) { /* nothing */ } }
+        }
+        if (button.hasAttribute('data-print') && !apple) {
             url.searchParams.delete('pdf');
             var printFrame = paperFrame(url.toString());
             printFrame.addEventListener('load', function () {
@@ -699,7 +707,10 @@
         var finish = function () { window.removeEventListener('message', got); clearTimeout(timer); busy(button, false); setTimeout(function () { frame.remove(); }, 500); };
         var got = function (m) {
             if (m.origin !== window.location.origin || m.source !== frame.contentWindow || !m.data || !m.data.type) return;
-            if (m.data.type === 'erp-pdf' && m.data.blob) {
+            if (m.data.type === 'erp-pdf' && m.data.blob && pdfTab) {
+                pdfTab.location.href = URL.createObjectURL(m.data.blob);
+                finish();
+            } else if (m.data.type === 'erp-pdf' && m.data.blob) {
                 var a = document.createElement('a');
                 a.href = URL.createObjectURL(m.data.blob);
                 a.download = m.data.name || 'document.pdf';
