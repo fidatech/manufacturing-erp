@@ -831,7 +831,7 @@ var own = null;
 try { own = ((JSON.parse(form.getAttribute('data-prices') || '{}')[party ? party.value : ''] || {})[select.value]) || null; } catch (err) { own = null; }
 if (price && !price.value && own) price.value = own;
 if (price && !price.value && inBase && option.getAttribute('data-price')) price.value = option.getAttribute('data-price');
-var unit = $('[data-unit]', row);
+var unit = $(':not(option)[data-unit]', row);
 if (unit) unit.textContent = option.getAttribute('data-unit') || '';
 recalc(select.closest('form'));
 });
