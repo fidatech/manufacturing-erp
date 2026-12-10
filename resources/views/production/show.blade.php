@@ -6,7 +6,7 @@
     <a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" data-print target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print') }}</a>
     @if ($batch->status === 'posted')
         @can('lab.manage')
-            <a class="btn btn-primary" href="{{ route('lab.create', ['batch' => $batch->id]) }}"><x-icon name="vial" class="me-1" /> {{ __('Lab test') }}</a>
+            <a class="btn btn-primary" href="{{ route('lab.form', ['kind' => 'final-product', 'batch' => $batch->id]) }}"><x-icon name="vial" class="me-1" /> {{ __('Lab test') }}</a>
         @endcan
         @can('production.manage')
             <form method="POST" action="{{ route('production.cancel', ['id' => $batch->id]) }}" class="d-inline" data-confirm="{{ __('Cancel :number?', ['number' => $batch->number]) }}" data-confirm-text="{{ __('The raw materials go back to stock and the product is taken out.') }}" data-confirm-ok="{{ __('Cancel it') }}">

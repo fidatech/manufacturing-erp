@@ -477,9 +477,11 @@ class ModulesTest extends TestCase
         };
 
         $pages = [
+            route('lab.form', ['kind' => 'raw-material']),
+            route('lab.form', ['kind' => 'semi-final']),
+            route('lab.form', ['kind' => 'final-product']),
             route('lab.index'),
-            route('lab.create', ['subject' => 'product']),
-            route('lab.create', ['subject' => 'raw']),
+            route('lab.report'),
             route('production.index', ['qc' => 'pending']),
             route('production.index', ['qc' => 'failed']),
             route('lookups.index', ['type' => 'qc_parameter']),

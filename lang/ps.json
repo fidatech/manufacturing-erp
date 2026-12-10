@@ -1460,5 +1460,20 @@
     "Delivery note: received by": "د سپارلو پاڼه: ترلاسه کوونکی",
     "Goods received note (GRN): signature / stamp": "د توکو ترلاسه کولو پاڼه (GRN): لاسلیک / مهر",
     "Goods received note (GRN): received by": "د توکو ترلاسه کولو پاڼه (GRN): ترلاسه کوونکی",
-    "Preparing the paper…": "پاڼه چمتو کېږي…"
+    "Preparing the paper…": "پاڼه چمتو کېږي…",
+    "Raw Material Test": "د خامو موادو ازموینه",
+    "Semi Final Product Test": "د نیمه وروستي محصول ازموینه",
+    "Final Product Test": "د وروستي محصول ازموینه",
+    "All Lab Tests": "ټولې ازموینې",
+    "All lab tests": "د لابراتوار ټولې ازموینې",
+    "Lab Test Report": "د ازموینو راپور",
+    "Raw material, semi final and final product tests together. Use the filters to narrow them down.": "د خامو موادو، نیمه وروستي او وروستي محصول ازموینې یوځای. د فلټرونو په مرسته یې محدودې کړئ.",
+    "Product or material": "محصول یا مواد",
+    "Test no., batch, stage…": "د ازموینې شمېره، بچ، پړاو…",
+    "Clear": "پاکول",
+    "A raw material that arrived: choose it and write the batch number on its bag or invoice.": "هغه خام مواد چې راغلي: وټاکئ او د کڅوړې یا بل له مخې د بچ شمېره ولیکئ.",
+    "A check during production, before the product is finished (for example the mix before filling).": "د تولید پر مهال کتنه، مخکې له دې چې محصول بشپړ شي (د بېلګې په توګه د ډکولو مخکې مخلوط).",
+    "The finished product: choose its production batch, or the product by name with its batch number. This test decides whether the batch passed.": "بشپړ محصول: د تولید بچ یې وټاکئ، یا محصول په نوم او د بچ شمېرې سره. دا ازموینه ټاکي چې بچ بریالی شو که نه.",
+    "Or choose the product it becomes:": "یا هغه محصول وټاکئ چې ترې جوړېږي:",
+    "See all": "ټول وګورئ"
 }

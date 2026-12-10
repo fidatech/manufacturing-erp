@@ -178,8 +178,8 @@ class ProductionTest extends TestCase
         $this->assertSame('pending', $batch->qc_status);
 
         $this->get(route('lab.index'))->assertOk()->assertSee('Batches waiting for a test')->assertSee($batch->batch_no);
-        $this->get(route('lab.create', ['batch' => $batch->id]))->assertOk()->assertSee('Brix')->assertSee('Colour');
-        $this->get(route('lab.create', ['subject' => 'raw']))->assertOk()->assertSee('Citric Acid');
+        $this->followingRedirects()->get(route('lab.create', ['batch' => $batch->id]))->assertOk()->assertSee('Brix')->assertSee('Colour');
+        $this->followingRedirects()->get(route('lab.create', ['subject' => 'raw']))->assertOk()->assertSee('Citric Acid');
 
         // one thing is not right: the test fails and so does the batch
         $this->post(route('lab.store'), ['subject' => 'product', 'date' => '2026-04-10', 'production_batch_id' => $batch->id, 'lines' => [
@@ -190,7 +190,7 @@ class ProductionTest extends TestCase
         $this->get(route('production.index', ['qc' => 'failed']))->assertOk()->assertSee($batch->batch_no);
         // the tester is the person signed in, whatever is sent
         $this->assertSame(auth()->user()->signature(), \App\Models\LabTest::latest('id')->value('tested_by'));
-        $this->get(route('lab.create', ['batch' => $batch->id]))->assertSee('value="'.e(auth()->user()->signature()).'" readonly', false);
+        $this->followingRedirects()->get(route('lab.create', ['batch' => $batch->id]))->assertSee('value="'.e(auth()->user()->signature()).'" readonly', false);
         $this->get(route('dashboard'))->assertOk()->assertSee('Batches for the laboratory');
 
         // tested again after correction: passed
@@ -217,7 +217,7 @@ class ProductionTest extends TestCase
 
         // three kinds of test: final product (a batch, or the product by name), semi-final product, raw material
         $before = $batch->fresh()->qc_status;
-        $this->get(route('lab.create', ['subject' => 'semi']))->assertOk()->assertSee('Stage')->assertSee($batch->batch_no);
+        $this->followingRedirects()->get(route('lab.create', ['subject' => 'semi']))->assertOk()->assertSee('Stage')->assertSee($batch->batch_no);
         $this->post(route('lab.store'), ['subject' => 'semi', 'date' => '2026-04-12', 'production_batch_id' => $batch->id, 'stage' => 'Syrup before filling', 'lines' => [
             ['parameter' => 'Brix', 'standard' => '60-62', 'result' => '58', 'ok' => '0'],
         ]])->assertRedirect();
@@ -237,11 +237,21 @@ class ProductionTest extends TestCase
         $this->assertNull(LabTest::orderByDesc('id')->first()->production_batch_id);
         $this->post(route('lab.store'), ['subject' => 'product', 'date' => '2026-04-13', 'lines' => [['parameter' => 'Brix', 'result' => '61', 'ok' => '1']]])->assertSessionHas('danger');
 
+        // three forms of their own, in the menu in this order
+        $this->get(route('lab.form', ['kind' => 'raw-material']))->assertOk()->assertSee('Raw Material Test')->assertDontSee('Stage');
+        $this->get(route('lab.form', ['kind' => 'semi-final']))->assertOk()->assertSee('Semi Final Product Test')->assertSee('Stage');
+        $this->get(route('lab.form', ['kind' => 'final-product', 'batch' => $batch->id]))->assertOk()->assertSee('Final Product Test')->assertSee('value="'.$batch->id.'" selected', false);
+        $this->get(route('lab.form', ['kind' => 'other']))->assertNotFound();
+        $this->get(route('dashboard'))->assertSeeInOrder(['Raw Material Test', 'Semi Final Product Test', 'Final Product Test', 'All Lab Tests']);
+        // all tests together, filtered by product too
+        $this->get(route('lab.index'))->assertOk()->assertSee('Syrup before filling')->assertSee('CA-25');
+        $this->get(route('lab.index', ['item' => $this->acid->id]))->assertOk()->assertSee('CA-25')->assertDontSee('Syrup before filling');
+
         // listed kind by kind, and the report puts them in three parts
         $this->get(route('lab.index', ['subject' => 'semi']))->assertOk()->assertSee('Syrup before filling')->assertDontSee('CA-25');
         $this->get(route('lab.index', ['subject' => 'raw']))->assertOk()->assertSee('CA-25')->assertDontSee('Syrup before filling');
         $this->get(route('lab.report', ['from' => '2026-04-01', 'to' => '2026-04-30']))->assertOk()
-            ->assertSeeInOrder(['Final product', 'Semi-final product', 'Raw material'])->assertSee('Syrup before filling')->assertSee('CA-25')->assertSee('OLD-77');
+            ->assertSeeInOrder(['Raw Material Test', 'Semi Final Product Test', 'Final Product Test'])->assertSee('Syrup before filling')->assertSee('CA-25')->assertSee('OLD-77');
         $this->get(route('lab.report', ['from' => '2026-04-01', 'to' => '2026-04-30', 'export' => 'xlsx']))->assertOk()->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 
         // a lab manager signed in with an own account: the form and the saved test show that name and role
@@ -249,7 +259,7 @@ class ProductionTest extends TestCase
         $manager = \App\Models\User::create(['name' => 'Hameed', 'email' => 'lab@example.com', 'password' => 'a-long-password', 'is_active' => true]);
         $manager->assignRole('Lab Manager');
         $this->actingAs($manager);
-        $this->get(route('lab.create', ['subject' => 'product']))->assertOk()->assertSee('Hameed · Lab Manager');
+        $this->followingRedirects()->get(route('lab.create', ['subject' => 'product']))->assertOk()->assertSee('Hameed · Lab Manager');
         $this->post(route('lab.store'), ['subject' => 'product', 'date' => '2026-04-11', 'production_batch_id' => $batch->id, 'lines' => [
             ['parameter' => 'Brix', 'standard' => '60-62', 'result' => '61', 'ok' => '1'],
         ]])->assertRedirect();

@@ -119,7 +119,8 @@ Route::middleware('auth')->group(function () use ($crud) {
 
     // Laboratory and quality control
     Route::get('lab', [LabTestController::class, 'index'])->name('lab.index');
-    Route::get('lab/create', [LabTestController::class, 'create'])->name('lab.create');
+    Route::get('lab/create', [LabTestController::class, 'create'])->name('lab.create');   // old address: sends on to the right form
+    Route::get('lab/{kind}/create', [LabTestController::class, 'form'])->name('lab.form')->whereIn('kind', ['raw-material', 'semi-final', 'final-product']);
     Route::get('lab/report', [LabTestController::class, 'report'])->name('lab.report');
     Route::post('lab', [LabTestController::class, 'store'])->name('lab.store');
     Route::get('lab/{id}', [LabTestController::class, 'show'])->name('lab.show')->whereNumber('id');

@@ -373,6 +373,7 @@ class Access
             $name === 'production.materials' => ['materials.view'],
             $name === 'production.report' => ['production_report.view'],
             $base === 'production' => $crud('production'),
+            $name === 'lab.form' => ['lab.create'],
             $base === 'lab' => $crud('lab'),
 
             // money

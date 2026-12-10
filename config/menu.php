@@ -96,9 +96,11 @@ return [
     ]],
 
     ['label' => 'Laboratory & QC', 'icon' => 'vial', 'children' => [
-        ['label' => 'Lab Tests', 'route' => 'lab.index', 'active' => 'lab.*', 'can' => 'lab.view'],
-        ['label' => 'Test a Batch', 'route' => 'lab.create', 'params' => ['subject' => 'product'], 'can' => 'lab.manage'],
-        ['label' => 'Test a Raw Material', 'route' => 'lab.create', 'params' => ['subject' => 'raw'], 'can' => 'lab.manage'],
+        ['label' => 'Raw Material Test', 'route' => 'lab.form', 'params' => ['kind' => 'raw-material'], 'can' => 'lab.manage'],
+        ['label' => 'Semi Final Product Test', 'route' => 'lab.form', 'params' => ['kind' => 'semi-final'], 'can' => 'lab.manage'],
+        ['label' => 'Final Product Test', 'route' => 'lab.form', 'params' => ['kind' => 'final-product'], 'can' => 'lab.manage'],
+        ['label' => 'All Lab Tests', 'route' => 'lab.index', 'active' => 'lab.*', 'can' => 'lab.view'],
+        ['label' => 'Lab Test Report', 'route' => 'lab.report', 'can' => 'lab.view'],
         ['label' => 'Batches Not Tested', 'route' => 'production.index', 'params' => ['qc' => 'pending'], 'can' => 'production.view'],
         ['label' => 'Failed Batches', 'route' => 'production.index', 'params' => ['qc' => 'failed'], 'can' => 'production.view'],
         ['label' => 'Test Parameters', 'route' => 'lookups.index', 'params' => ['type' => 'qc_parameter'], 'active' => 'lookups.*', 'can' => 'lab.view'],

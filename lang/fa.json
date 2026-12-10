@@ -1460,5 +1460,20 @@
     "Delivery note: received by": "تحویل‌نامه: تسلیم شد",
     "Goods received note (GRN): signature / stamp": "رسید اجناس (GRN): امضا / مهر",
     "Goods received note (GRN): received by": "رسید اجناس (GRN): تسلیم شد",
-    "Preparing the paper…": "کاغذ آماده می‌شود…"
+    "Preparing the paper…": "کاغذ آماده می‌شود…",
+    "Raw Material Test": "آزمایش مواد خام",
+    "Semi Final Product Test": "آزمایش محصول نیمه‌نهایی",
+    "Final Product Test": "آزمایش محصول نهایی",
+    "All Lab Tests": "همه آزمایش‌ها",
+    "All lab tests": "همه آزمایش‌های لابراتوار",
+    "Lab Test Report": "گزارش آزمایش‌ها",
+    "Raw material, semi final and final product tests together. Use the filters to narrow them down.": "آزمایش‌های مواد خام، محصول نیمه‌نهایی و نهایی یکجا. با فیلترها محدود کنید.",
+    "Product or material": "محصول یا مواد",
+    "Test no., batch, stage…": "شماره آزمایش، بچ، مرحله…",
+    "Clear": "پاک کردن",
+    "A raw material that arrived: choose it and write the batch number on its bag or invoice.": "مواد خامی که رسیده: آن را انتخاب کنید و شماره بچ روی بوجی یا بل آن را بنویسید.",
+    "A check during production, before the product is finished (for example the mix before filling).": "بررسی در جریان تولید، پیش از آماده شدن محصول (مثلاً مخلوط پیش از پرکردن).",
+    "The finished product: choose its production batch, or the product by name with its batch number. This test decides whether the batch passed.": "محصول آماده: بچ تولید آن را انتخاب کنید، یا محصول را با نام و شماره بچ. این آزمایش تعیین می‌کند که بچ کامیاب شده یا نه.",
+    "Or choose the product it becomes:": "یا محصولی را که از آن ساخته می‌شود انتخاب کنید:",
+    "See all": "همه را ببینید"
 }

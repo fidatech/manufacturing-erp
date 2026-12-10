@@ -37,7 +37,9 @@ class LabTestController extends Controller
             'tests' => $tests,
             'filters' => $filters,
             'counts' => $counts,
-            'waiting' => ProductionBatch::with('item')->where('status', 'posted')->where('qc_status', 'pending')->orderBy('date')->limit(20)->get(),
+            'items' => Item::whereIn('id', LabTest::select('item_id')->distinct())->orderBy('type')->orderBy('name')->get(),
+            'waiting' => ProductionBatch::with('item')->where('status', 'posted')->where('qc_status', 'pending')->orderBy('date')->limit(5)->get(),
+            'waitingCount' => ProductionBatch::where('status', 'posted')->where('qc_status', 'pending')->count(),
         ]);
     }
 
@@ -54,19 +56,28 @@ class LabTestController extends Controller
         return view('lab.report', ['filters' => $filters, 'tests' => $tests]);
     }
 
-    public function create(Request $request): View
+    /** The old address (lab/create?subject=...&batch=...): on to the form of that kind. */
+    public function create(Request $request): RedirectResponse
     {
         Gate::authorize('lab.manage');
-
-        $batch = $request->query('batch') ? ProductionBatch::with('item')->where('status', 'posted')->find($request->query('batch')) : null;
         $subject = array_key_exists((string) $request->query('subject'), LabTest::TYPES) ? (string) $request->query('subject') : 'product';
-        if ($batch && $subject === 'raw') {
+        if ($request->query('batch') && $subject === 'raw') {
             $subject = 'product';
         }
 
-        return view('lab.form', [
+        return redirect()->route('lab.form', array_filter(['kind' => LabTest::FORMS[$subject], 'batch' => $request->query('batch')]));
+    }
+
+    /** One form per kind of test: raw material, semi final product, final product. */
+    public function form(Request $request): View
+    {
+        Gate::authorize('lab.manage');
+
+        $subject = array_search($request->route('kind'), LabTest::FORMS, true);
+        $batch = $subject !== 'raw' && $request->query('batch') ? ProductionBatch::with('item')->where('status', 'posted')->find($request->query('batch')) : null;
+
+        return view(['raw' => 'lab.raw', 'semi' => 'lab.semi', 'product' => 'lab.final'][$subject], [
             'batch' => $batch,
-            'subject' => $subject,
             'items' => Item::where('type', $subject === 'raw' ? 'raw' : 'product')->where('is_active', true)->orderBy('name')->get(),
             'batches' => $subject === 'raw' ? collect() : ProductionBatch::with('item')->where('status', 'posted')->orderByDesc('date')->limit(100)->get(),
             'parameters' => Lookup::options('qc_parameter'),
@@ -148,7 +159,7 @@ class LabTestController extends Controller
     private function filters(Request $request): array
     {
         return $request->validate(['from' => ['nullable', 'date'], 'to' => ['nullable', 'date'], 'status' => ['nullable', 'in:passed,failed'],
-            'subject' => ['nullable', 'in:'.implode(',', array_keys(LabTest::TYPES))], 'q' => ['nullable', 'string', 'max:100']]);
+            'subject' => ['nullable', 'in:'.implode(',', array_keys(LabTest::TYPES))], 'item' => ['nullable', 'integer'], 'q' => ['nullable', 'string', 'max:100']]);
     }
 
     private function query(array $filters)
@@ -158,6 +169,7 @@ class LabTestController extends Controller
             ->when($filters['to'] ?? null, fn ($q, $date) => $q->whereDate('date', '<=', $date))
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
             ->when($filters['subject'] ?? null, fn ($q, $subject) => $q->where('subject', $subject))
+            ->when($filters['item'] ?? null, fn ($q, $item) => $q->where('item_id', $item))
             ->when($filters['q'] ?? null, fn ($q, $term) => $q->where(fn ($i) => $i->where('number', 'like', "%$term%")->orWhere('batch_no', 'like', "%$term%")->orWhere('stage', 'like', "%$term%")->orWhereHas('item', fn ($p) => $p->where('name', 'like', "%$term%"))));
     }
 
