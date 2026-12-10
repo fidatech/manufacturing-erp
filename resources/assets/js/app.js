@@ -938,7 +938,7 @@
         // the unit label of the row, never the product options (they carry data-unit too: picking the first
         // product used to write its unit over that product's name)
         var unit = $(':not(option)[data-unit]', row);
-        if (unit) unit.textContent = option.getAttribute('data-unit') || '';
+        if (unit) unit.textContent = option.getAttribute('data-unit') || (unit.closest('.input-group') ? '\u2014' : '');
         recalc(select.closest('form'));
     });
     // the currency of the chosen customer or supplier is shown next to the totals

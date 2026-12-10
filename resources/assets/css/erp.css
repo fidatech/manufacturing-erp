@@ -514,3 +514,8 @@
 /* ---------- Reports: the enterprise Excel card ---------- */
 .enterprise-card { border: 1px solid color-mix(in srgb, #16a34a 30%, transparent); background: linear-gradient(90deg, color-mix(in srgb, #16a34a 7%, var(--card)), var(--card)); }
 .enterprise-icon { background: color-mix(in srgb, #16a34a 14%, transparent) !important; color: #15803d !important; }
+
+/* the unit beside a quantity (sales, purchases, stock papers): an add-on inside the box, like the login icons */
+.input-group-unit{flex-wrap:nowrap}
+.input-group-unit .form-control{min-width:4.5rem}
+.input-group-unit .input-group-text{min-width:3rem;justify-content:center;font-size:.85rem;color:var(--bs-secondary-color);background:var(--bs-tertiary-bg)}

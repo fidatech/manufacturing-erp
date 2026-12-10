@@ -7,7 +7,7 @@
             @endforeach
         </select>
     </td>
-    <td><input type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="form-control text-end" name="lines[{{ $i }}][qty]" value="{{ isset($line['qty']) ? qty($line['qty']) : '' }}" data-qty aria-label="{{ __('Quantity') }}"><span class="small text-muted" data-unit></span></td>
+    <td><div class="input-group input-group-unit" dir="ltr"><input type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="form-control text-end" name="lines[{{ $i }}][qty]" value="{{ isset($line['qty']) ? qty($line['qty']) : '' }}" data-qty aria-label="{{ __('Quantity') }}"><span class="input-group-text" data-unit>{{ ($u = $items->firstWhere('id', (int) ($line['item_id'] ?? 0))?->unit) ? ($u->symbol ?: $u->name) : '—' }}</span></div></td>
     <td><input type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="form-control text-end" name="lines[{{ $i }}][price]" value="{{ isset($line['price']) ? \App\Support\Num::format($line['price'], 6, true) : '' }}" data-price aria-label="{{ __('Price') }}"></td>
     <td class="text-end text-nowrap" data-line-total>0.00</td>
     @if (in_array($type, ['invoice', 'return'], true))

@@ -832,7 +832,7 @@ try { own = ((JSON.parse(form.getAttribute('data-prices') || '{}')[party ? party
 if (price && !price.value && own) price.value = own;
 if (price && !price.value && inBase && option.getAttribute('data-price')) price.value = option.getAttribute('data-price');
 var unit = $(':not(option)[data-unit]', row);
-if (unit) unit.textContent = option.getAttribute('data-unit') || '';
+if (unit) unit.textContent = option.getAttribute('data-unit') || (unit.closest('.input-group') ? '\u2014' : '');
 recalc(select.closest('form'));
 });
 var showCurrency = function (form) {
