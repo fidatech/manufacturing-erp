@@ -27,21 +27,31 @@ class LabTestController extends Controller
     {
         Gate::authorize('lab.view');
 
-        $filters = $request->validate(['from' => ['nullable', 'date'], 'to' => ['nullable', 'date'], 'status' => ['nullable', 'in:passed,failed'], 'subject' => ['nullable', 'in:product,raw'], 'q' => ['nullable', 'string', 'max:100']]);
+        $filters = $this->filters($request);
+        $tests = $this->query($filters)->orderByDesc('date')->orderByDesc('id')->paginate(per_page(25))->withQueryString();
 
-        $tests = LabTest::with(['item', 'batch'])
-            ->when($filters['from'] ?? null, fn ($q, $date) => $q->whereDate('date', '>=', $date))
-            ->when($filters['to'] ?? null, fn ($q, $date) => $q->whereDate('date', '<=', $date))
-            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
-            ->when($filters['subject'] ?? null, fn ($q, $subject) => $q->where('subject', $subject))
-            ->when($filters['q'] ?? null, fn ($q, $term) => $q->where(fn ($i) => $i->where('number', 'like', "%$term%")->orWhere('batch_no', 'like', "%$term%")->orWhereHas('item', fn ($p) => $p->where('name', 'like', "%$term%"))))
-            ->orderByDesc('date')->orderByDesc('id')->paginate(per_page(25))->withQueryString();
+        // how many of each kind, for the tabs (same days and search, any kind)
+        $counts = $this->query(['subject' => null] + $filters)->selectRaw('subject, COUNT(*) AS n')->groupBy('subject')->pluck('n', 'subject');
 
         return view('lab.index', [
             'tests' => $tests,
             'filters' => $filters,
+            'counts' => $counts,
             'waiting' => ProductionBatch::with('item')->where('status', 'posted')->where('qc_status', 'pending')->orderBy('date')->limit(20)->get(),
         ]);
+    }
+
+    /** Every test of the days chosen, kind by kind: final products, semi-final products, raw materials. */
+    public function report(Request $request): View
+    {
+        Gate::authorize('lab.view');
+
+        $filters = $this->filters($request);
+        $filters['from'] ??= now()->startOfMonth()->toDateString();
+        $filters['to'] ??= today_iso();
+        $tests = $this->query($filters)->orderBy('date')->orderBy('id')->get()->groupBy('subject');
+
+        return view('lab.report', ['filters' => $filters, 'tests' => $tests]);
     }
 
     public function create(Request $request): View
@@ -49,13 +59,16 @@ class LabTestController extends Controller
         Gate::authorize('lab.manage');
 
         $batch = $request->query('batch') ? ProductionBatch::with('item')->where('status', 'posted')->find($request->query('batch')) : null;
-        $subject = $batch ? 'product' : ($request->query('subject') === 'raw' ? 'raw' : 'product');
+        $subject = array_key_exists((string) $request->query('subject'), LabTest::TYPES) ? (string) $request->query('subject') : 'product';
+        if ($batch && $subject === 'raw') {
+            $subject = 'product';
+        }
 
         return view('lab.form', [
             'batch' => $batch,
             'subject' => $subject,
             'items' => Item::where('type', $subject === 'raw' ? 'raw' : 'product')->where('is_active', true)->orderBy('name')->get(),
-            'batches' => ProductionBatch::with('item')->where('status', 'posted')->orderByDesc('date')->limit(100)->get(),
+            'batches' => $subject === 'raw' ? collect() : ProductionBatch::with('item')->where('status', 'posted')->orderByDesc('date')->limit(100)->get(),
             'parameters' => Lookup::options('qc_parameter'),
         ]);
     }
@@ -65,11 +78,12 @@ class LabTestController extends Controller
         Gate::authorize('lab.manage');
 
         $data = $request->validate([
-            'subject' => ['required', 'in:product,raw'],
+            'subject' => ['required', 'in:'.implode(',', array_keys(LabTest::TYPES))],
             'date' => ['required', 'date'],
             'production_batch_id' => ['nullable', 'exists:production_batches,id'],
             'item_id' => ['nullable', 'exists:items,id'],
             'batch_no' => ['nullable', 'string', 'max:60'],
+            'stage' => ['nullable', 'string', 'max:150'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'lines' => ['required', 'array'],
             'lines.*.parameter' => ['nullable', 'string', 'max:150'],
@@ -77,11 +91,20 @@ class LabTestController extends Controller
             'lines.*.result' => ['nullable', 'string', 'max:150'],
             'lines.*.ok' => ['nullable'],
         ]);
+        $subject = $data['subject'];
 
-        $batch = ! empty($data['production_batch_id']) ? ProductionBatch::findOrFail($data['production_batch_id']) : null;
+        // a final or semi-final product: the production batch, or the product by name (with its batch number)
+        $batch = $subject !== 'raw' && ! empty($data['production_batch_id']) ? ProductionBatch::findOrFail($data['production_batch_id']) : null;
         $itemId = $batch?->item_id ?? ($data['item_id'] ?? null);
         if (! $itemId) {
-            throw new UserError(__('Choose the batch or the item that was tested.'));
+            throw new UserError(match ($subject) {
+                'raw' => __('Choose the raw material that was tested.'),
+                default => __('Choose the batch, or the product that was tested.'),
+            });
+        }
+        // a product chosen by name whose batch number is one of our production batches: that batch
+        if (! $batch && $subject !== 'raw' && ! empty($data['batch_no'])) {
+            $batch = ProductionBatch::where('status', 'posted')->where('item_id', $itemId)->where('batch_no', trim($data['batch_no']))->first();
         }
 
         $results = [];
@@ -96,13 +119,14 @@ class LabTestController extends Controller
         }
         $passed = collect($results)->every(fn ($row) => $row['ok']);
 
-        $test = DB::transaction(function () use ($data, $batch, $itemId, $results, $passed, $request) {
+        $test = DB::transaction(function () use ($data, $subject, $batch, $itemId, $results, $passed, $request) {
             $test = LabTest::create([
                 'number' => Sequence::next('QC'),
                 'date' => $data['date'],
-                'subject' => $batch ? 'product' : $data['subject'],
+                'subject' => $subject,
                 'item_id' => $itemId,
                 'batch_no' => $batch?->batch_no ?? ($data['batch_no'] ?? null),
+                'stage' => $subject === 'semi' ? ($data['stage'] ?? null) : null,
                 'production_batch_id' => $batch?->id,
                 'results' => $results,
                 'status' => $passed ? 'passed' : 'failed',
@@ -110,13 +134,31 @@ class LabTestController extends Controller
                 'notes' => $data['notes'] ?? null,
                 'created_by' => $request->user()->id,
             ]);
-            // the newest test decides what the batch shows
-            $batch?->update(['qc_status' => $test->status]);
+            // only the final product test decides what the batch shows (the newest one)
+            if ($subject === 'product') {
+                $batch?->update(['qc_status' => $test->status]);
+            }
 
             return $test;
         });
 
         return redirect()->route('lab.show', ['id' => $test->id])->with($passed ? 'success' : 'warning', $passed ? __('Test :number saved: passed.', ['number' => $test->number]) : __('Test :number saved: FAILED.', ['number' => $test->number]));
+    }
+
+    private function filters(Request $request): array
+    {
+        return $request->validate(['from' => ['nullable', 'date'], 'to' => ['nullable', 'date'], 'status' => ['nullable', 'in:passed,failed'],
+            'subject' => ['nullable', 'in:'.implode(',', array_keys(LabTest::TYPES))], 'q' => ['nullable', 'string', 'max:100']]);
+    }
+
+    private function query(array $filters)
+    {
+        return LabTest::with(['item', 'batch'])
+            ->when($filters['from'] ?? null, fn ($q, $date) => $q->whereDate('date', '>=', $date))
+            ->when($filters['to'] ?? null, fn ($q, $date) => $q->whereDate('date', '<=', $date))
+            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+            ->when($filters['subject'] ?? null, fn ($q, $subject) => $q->where('subject', $subject))
+            ->when($filters['q'] ?? null, fn ($q, $term) => $q->where(fn ($i) => $i->where('number', 'like', "%$term%")->orWhere('batch_no', 'like', "%$term%")->orWhere('stage', 'like', "%$term%")->orWhereHas('item', fn ($p) => $p->where('name', 'like', "%$term%"))));
     }
 
     public function show(Request $request): View

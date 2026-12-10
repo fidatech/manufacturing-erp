@@ -382,6 +382,18 @@ class DemoSeeder extends Seeder
                 ];
             }
             $abroad = in_array($n, [0, 1, 2, 4], true);
+            // what arrives from abroad is tested at the gate
+            if ($abroad) {
+                $first = $lines[0];
+                $ok = mt_rand(1, 12) > 1;
+                LabTest::create([
+                    'number' => Sequence::next('QC'), 'date' => $date, 'subject' => 'raw', 'item_id' => $first['item_id'], 'batch_no' => $first['batch_no'],
+                    'results' => [['parameter' => 'Appearance', 'standard' => 'As the sample', 'result' => $ok ? 'As the sample' : 'Darker than the sample', 'ok' => $ok],
+                        ['parameter' => 'Moisture (%)', 'standard' => '<= 0.5', 'result' => number_format(mt_rand(1, 5) / 10, 1), 'ok' => true]],
+                    'status' => $ok ? 'passed' : 'failed', 'tested_by' => 'Zahra Ahmadi (Lab Manager)', 'created_by' => auth()->id(),
+                    'notes' => $ok ? null : 'Supplier told; used after a second check.',
+                ]);
+            }
             if ($abroad && (float) Ledger::balance($this->a['sarafi']->id) < 2000) {
                 $this->money('transfer', $date, $this->a['sarafi'], $this->a['bank'], 5000, 'Dollars put with the sarafi for customs', 'HW-'.mt_rand(1000, 9999));
             }
@@ -417,6 +429,17 @@ class DemoSeeder extends Seeder
         $batch = ProductionService::create([
             'recipe_id' => $recipe->id, 'qty' => $qty, 'date' => $date, 'warehouse_id' => $this->wh['raw'], 'to_warehouse_id' => $this->wh['goods'],
         ]);
+
+        // a check of the mix before it is filled, now and then
+        if (mt_rand(1, 3) === 1) {
+            LabTest::create([
+                'number' => Sequence::next('QC'), 'date' => $date, 'subject' => 'semi', 'item_id' => $batch->item_id, 'batch_no' => $batch->batch_no,
+                'production_batch_id' => $batch->id, 'stage' => str_starts_with($product, 'paint') ? 'Base mix before filling' : 'Liquid before bottling',
+                'results' => [['parameter' => 'Mixing time (min)', 'standard' => '>= 30', 'result' => (string) mt_rand(30, 45), 'ok' => true],
+                    ['parameter' => 'Lumps', 'standard' => 'None', 'result' => 'None', 'ok' => true]],
+                'status' => 'passed', 'tested_by' => 'Zahra Ahmadi (Lab Manager)', 'created_by' => auth()->id(),
+            ]);
+        }
 
         // the lab tests nearly every batch; now and then one fails
         if (mt_rand(1, 10) <= 9) {

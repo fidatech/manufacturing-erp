@@ -1436,5 +1436,22 @@
     "On: the papers carry the signature box, with the picture when there is one.": "روشن: کاغذها خانه امضا دارند، با تصویر اگر باشد.",
     "Off: the papers carry no signature and no signature label.": "خاموش: کاغذها نه امضا دارند و نه نوشته امضا.",
     "Signature on: the papers made by :name carry the signature box.": "امضا روشن شد: کاغذهای :name خانه امضا دارند.",
-    "Signature off: the papers made by :name carry no signature and no signature label.": "امضا خاموش شد: کاغذهای :name نه امضا دارند و نه نوشته امضا."
+    "Signature off: the papers made by :name carry no signature and no signature label.": "امضا خاموش شد: کاغذهای :name نه امضا دارند و نه نوشته امضا.",
+    "Final product": "محصول نهایی",
+    "Semi-final product": "محصول نیمه‌نهایی",
+    "Lab test report": "گزارش آزمایش‌های لابراتوار",
+    "Kind of test": "نوع آزمایش",
+    "Tests": "آزمایش‌ها",
+    "Passed (%)": "کامیاب (٪)",
+    "Test a final product": "آزمایش محصول نهایی",
+    "Test a semi-final product": "آزمایش محصول نیمه‌نهایی",
+    "Batch (from production)": "بچ (از تولید)",
+    "Or choose the product by name:": "یا محصول را با نام انتخاب کنید:",
+    "Product it becomes": "محصولی که از آن ساخته می‌شود",
+    "Stage": "مرحله",
+    "For example: base mix before filling": "مثلاً: مخلوط پایه پیش از پرکردن",
+    "No tests in these days.": "در این روزها آزمایشی نیست.",
+    "Choose the raw material that was tested.": "مواد خامی را که آزمایش شد انتخاب کنید.",
+    "Choose the batch, or the product that was tested.": "بچ یا محصولی را که آزمایش شد انتخاب کنید.",
+    "Every lab test, kind by kind: final products, semi-final products, raw materials.": "همه آزمایش‌ها، نوع به نوع: محصولات نهایی، نیمه‌نهایی، مواد خام."
 }

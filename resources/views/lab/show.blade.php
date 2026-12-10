@@ -17,7 +17,7 @@
     <div class="card-body">
         <div class="row g-3 mb-3">
             <div class="col-6 col-md-3"><div class="small text-muted">{{ __('Date') }}</div><strong>{{ fmt_date($test->date) }}</strong></div>
-            <div class="col-6 col-md-4"><div class="small text-muted">{{ $test->subject === 'raw' ? __('Raw material') : __('Product') }}</div><strong>{{ $test->item->label() }}</strong></div>
+            <div class="col-6 col-md-4"><div class="small text-muted">{{ $test->typeName() }}</div><strong>{{ $test->item->label() }}</strong>@if ($test->stage)<div class="small">{{ __('Stage') }}: {{ $test->stage }}</div>@endif</div>
             <div class="col-6 col-md-2"><div class="small text-muted">{{ __('Batch') }}</div><strong>@if ($test->batch)<a href="{{ route('production.show', ['id' => $test->batch->id]) }}">{{ $test->batch_no }}</a>@else{{ $test->batch_no ?: '-' }}@endif</strong></div>
             <div class="col-6 col-md-3"><div class="small text-muted">{{ __('Result') }}</div><span class="badge-soft {{ $test->status === 'passed' ? 'success' : 'danger' }}">{{ $test->status === 'passed' ? __('Passed') : __('Failed') }}</span></div>
         </div>

@@ -1436,5 +1436,22 @@
     "On: the papers carry the signature box, with the picture when there is one.": "روښانه: پاڼې د لاسلیک خانه لري، که انځور وي له انځور سره.",
     "Off: the papers carry no signature and no signature label.": "بند: پاڼې نه لاسلیک لري او نه د لاسلیک لیکنه.",
     "Signature on: the papers made by :name carry the signature box.": "لاسلیک روښانه شو: د :name پاڼې د لاسلیک خانه لري.",
-    "Signature off: the papers made by :name carry no signature and no signature label.": "لاسلیک بند شو: د :name پاڼې نه لاسلیک لري او نه د لاسلیک لیکنه."
+    "Signature off: the papers made by :name carry no signature and no signature label.": "لاسلیک بند شو: د :name پاڼې نه لاسلیک لري او نه د لاسلیک لیکنه.",
+    "Final product": "وروستی محصول",
+    "Semi-final product": "نیمه وروستی محصول",
+    "Lab test report": "د لابراتوار د ازموینو راپور",
+    "Kind of test": "د ازموینې ډول",
+    "Tests": "ازموینې",
+    "Passed (%)": "بریالي (٪)",
+    "Test a final product": "د وروستي محصول ازموینه",
+    "Test a semi-final product": "د نیمه وروستي محصول ازموینه",
+    "Batch (from production)": "بچ (له تولید)",
+    "Or choose the product by name:": "یا محصول په نوم وټاکئ:",
+    "Product it becomes": "هغه محصول چې ترې جوړېږي",
+    "Stage": "پړاو",
+    "For example: base mix before filling": "د بېلګې په توګه: د ډکولو مخکې اساسي مخلوط",
+    "No tests in these days.": "په دې ورځو کې ازموینه نشته.",
+    "Choose the raw material that was tested.": "هغه خام مواد وټاکئ چې وازمویل شول.",
+    "Choose the batch, or the product that was tested.": "هغه بچ یا محصول وټاکئ چې وازمویل شو.",
+    "Every lab test, kind by kind: final products, semi-final products, raw materials.": "ټولې ازموینې، ډول په ډول: وروستي، نیمه وروستي محصولات، خام مواد."
 }

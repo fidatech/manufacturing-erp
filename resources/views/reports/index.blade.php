@@ -10,6 +10,7 @@
         [__('Balance sheet'), __('What the company has, owes and is worth.'), 'reports.balance', 'building-columns'],
         [__('Enterprise transactions'), __('Every entry of every account, by module, with filters.'), 'reports.transactions', 'list-ul'],
         [__('Trial balance'), __('Every account with its balance. For the accountant.'), 'reports.trial', 'list-check'],
+        [__('Lab test report'), __('Every lab test, kind by kind: final products, semi-final products, raw materials.'), 'lab.report', 'vial'],
     ];
 @endphp
 

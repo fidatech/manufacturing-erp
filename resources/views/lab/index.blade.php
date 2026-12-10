@@ -3,9 +3,11 @@
 @section('content')
 <x-page-header :title="__('Lab Tests')" icon="vial" :subtitle="__('Quality checks of the batches we make and of the raw materials that arrive.')">
     @can('lab.manage')
-        <a class="btn btn-primary" href="{{ route('lab.create', ['subject' => 'product']) }}"><x-icon name="plus" class="me-1" /> {{ __('Test a batch') }}</a>
-        <a class="btn btn-outline-soft" href="{{ route('lab.create', ['subject' => 'raw']) }}"><x-icon name="plus" class="me-1" /> {{ __('Test a raw material') }}</a>
+        <a class="btn btn-primary" href="{{ route('lab.create', ['subject' => 'product']) }}"><x-icon name="plus" class="me-1" /> {{ __('Final product') }}</a>
+        <a class="btn btn-outline-soft" href="{{ route('lab.create', ['subject' => 'semi']) }}"><x-icon name="plus" class="me-1" /> {{ __('Semi-final product') }}</a>
+        <a class="btn btn-outline-soft" href="{{ route('lab.create', ['subject' => 'raw']) }}"><x-icon name="plus" class="me-1" /> {{ __('Raw material') }}</a>
     @endcan
+    <a class="btn btn-light-secondary" href="{{ route('lab.report') }}"><x-icon name="chart-column" class="me-1" /> {{ __('Lab test report') }}</a>
 </x-page-header>
 
 @if ($waiting->isNotEmpty())
@@ -27,9 +29,19 @@
     </div>
 @endif
 
-<div class="card">
+<ul class="nav nav-tabs mb-0">
+    @foreach (['' => __('All')] + array_map(fn ($label) => __($label), \App\Models\LabTest::TYPES) as $key => $label)
+        <li class="nav-item">
+            <a class="nav-link @if (($filters['subject'] ?? '') === $key) active @endif" href="{{ request()->fullUrlWithQuery(['subject' => $key ?: null, 'page' => null]) }}">
+                {{ $label }} <span class="badge-soft secondary ms-1">{{ $key === '' ? $counts->sum() : ($counts[$key] ?? 0) }}</span>
+            </a>
+        </li>
+    @endforeach
+</ul>
+<div class="card" style="border-top-left-radius:0;border-top-right-radius:0">
     <div class="card-body">
         <form method="GET" class="row g-2 align-items-end mb-3">
+            <input type="hidden" name="subject" value="{{ $filters['subject'] ?? '' }}">
             @include('partials.date-filter', ['from' => $filters['from'] ?? null, 'to' => $filters['to'] ?? null])
             <div class="col">
                 <label class="form-label small mb-1">{{ __('Search') }}</label>
@@ -52,7 +64,7 @@
                     <tr>
                         <td class="text-nowrap"><a class="fw-semibold" href="{{ route('lab.show', ['id' => $test->id]) }}">{{ $test->number }}</a></td>
                         <td class="text-nowrap">{{ fmt_date($test->date) }}</td>
-                        <td>{{ $test->item->label() }}<div class="small text-muted">{{ $test->subject === 'raw' ? __('Raw material') : __('Product') }}</div></td>
+                        <td>{{ $test->item->label() }}<div class="small text-muted">{{ $test->typeName() }}@if ($test->stage) · {{ $test->stage }}@endif</div></td>
                         <td>{{ $test->batch_no }}</td>
                         <td>{{ $test->tested_by }}</td>
                         <td><span class="badge-soft {{ $test->status === 'passed' ? 'success' : 'danger' }}">{{ $test->status === 'passed' ? __('Passed') : __('Failed') }}</span></td>
