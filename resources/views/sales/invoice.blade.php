@@ -179,7 +179,7 @@ table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px s
                 <td><div class="money"><span>{{ $symbol }}</span><span>{{ Num::format($amount, 2, true) }}</span></div></td>
                 <td class="label">{{ $label }}</td>
                 @if ($loop->first)
-                    <td colspan="5" rowspan="{{ $signRows }}" class="sign">امضا / مهر</td>
+                    <td colspan="5" rowspan="{{ $signRows }}" class="sign">@if (\App\Models\User::signs($maker = \App\Models\User::maker($sale)))امضا / مهر @include('partials.signature', ['maker' => $maker, 'inline' => true])@endif</td>
                 @elseif ($loop->last)
                     <td colspan="5" class="sign">شماره ترانسپورت: <span class="val" dir="ltr">{{ $sale->transport_no }}</span>@if ($sale->driver) <span class="val"> · {{ $sale->driver }}</span>@endif</td>
                 @endif

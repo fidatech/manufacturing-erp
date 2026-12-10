@@ -38,7 +38,7 @@ td{padding:8px 10px;border-bottom:1px solid #e5e7eb}
 .total{display:flex;justify-content:space-between;align-items:center;border:2px solid #111;border-radius:8px;padding:12px 16px}
 .total b{font-size:22px;direction:ltr;font-variant-numeric:tabular-nums}
 .sign{display:flex;justify-content:space-between;gap:24px;margin-top:56px}
-.sign div{border-top:1px solid #111;padding-top:4px;min-width:170px;text-align:center;font-size:12.5px}
+.sign div{position:relative;border-top:1px solid #111;padding-top:4px;min-width:170px;text-align:center;font-size:12.5px}
 .foot{margin-top:18px;text-align:center;font-size:11px;color:#666}
 @media print{body{background:#fff;padding:0}.sheet{border:0;border-radius:0;padding:0;max-width:none}.bar{display:none}}
 </style>
@@ -111,7 +111,7 @@ td{padding:8px 10px;border-bottom:1px solid #e5e7eb}
     @endif
 
     <div class="sign">
-        <div>{{ __('Signature / Stamp') }}</div>
+        @if (\App\Models\User::signs($maker = \App\Models\User::maker($entry)))<div>@include('partials.signature', ['maker' => $maker]){{ __('Signature / Stamp') }}</div>@else<span></span>@endif
         <div>{{ $entry->type === 'receipt' ? __('Paid by') : __('Received by') }}</div>
     </div>
     <div class="foot">{{ __('Printed on :date by :user', ['date' => fmt_date(today_iso()), 'user' => auth()->user()->name]) }}{{ $entry->creator ? ' · '.__('Made by :user', ['user' => $entry->creator->name]) : '' }}</div>

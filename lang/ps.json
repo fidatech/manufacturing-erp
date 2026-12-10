@@ -1419,5 +1419,22 @@
     "Goods are ready: take them from the stock": "توکي چمتو دي: له ګودامه دې ووځي",
     "Not made yet": "لا نه دی جوړ شوی",
     "The goods were taken from the stock.": "توکي له ګودامه وویستل شول.",
-    "Goods of sale :number taken from the stock": "د پلور :number توکي له ګودامه وویستل شول"
+    "Goods of sale :number taken from the stock": "د پلور :number توکي له ګودامه وویستل شول",
+    "Signature / stamp": "لاسلیک / مهر",
+    "My signature / stamp": "زما لاسلیک / مهر",
+    "Signature / stamp of :name": "د :name لاسلیک / مهر",
+    "Now": "اوس",
+    "Change": "بدلول",
+    "Printed in the signature box of every paper :name makes: bills, quotations, delivery notes, receipts, purchases, lab tests. Without one the box stays empty.": "د هرې پاڼې د لاسلیک په خانه کې چاپېږي چې :name یې جوړوي: بلونه، نرخنامې، د سپارلو پاڼې، رسیدونه، پېرودنې، لابراتواري ازموینې. پرته له هغې خانه تشه پاتې کېږي.",
+    "No signature yet: the signature box of the papers stays empty.": "لا لاسلیک نشته: د پاڼو د لاسلیک خانه تشه پاتې کېږي.",
+    "Remove the signature?": "لاسلیک لرې شي؟",
+    "Picture of the signature or stamp": "د لاسلیک یا مهر انځور",
+    "Best: a PNG with a see-through background, signed in dark ink on white paper. PNG, JPG or WEBP.": "غوره: PNG له روڼ شالید سره، په سپینه پاڼه تیاره رنګ لاسلیک. PNG، JPG یا WEBP.",
+    "The signature was saved. It is printed on the papers made by :name.": "لاسلیک خوندي شو. د :name په پاڼو چاپېږي.",
+    "The signature was removed. The signature box of :name's papers stays empty.": "لاسلیک لرې شو. د :name د پاڼو د لاسلیک خانه تشه پاتې کېږي.",
+    "Put the signature / stamp on the papers": "لاسلیک / مهر په پاڼو کېښودل شي",
+    "On: the papers carry the signature box, with the picture when there is one.": "روښانه: پاڼې د لاسلیک خانه لري، که انځور وي له انځور سره.",
+    "Off: the papers carry no signature and no signature label.": "بند: پاڼې نه لاسلیک لري او نه د لاسلیک لیکنه.",
+    "Signature on: the papers made by :name carry the signature box.": "لاسلیک روښانه شو: د :name پاڼې د لاسلیک خانه لري.",
+    "Signature off: the papers made by :name carry no signature and no signature label.": "لاسلیک بند شو: د :name پاڼې نه لاسلیک لري او نه د لاسلیک لیکنه."
 }

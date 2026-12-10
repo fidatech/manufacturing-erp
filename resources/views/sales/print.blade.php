@@ -13,7 +13,7 @@
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;margin-bottom:12px}.grid div{display:flex;justify-content:space-between;border-bottom:1px dotted #9ca3af;padding:3px 0}
 table{width:100%;border-collapse:collapse}th,td{border:1px solid #111;padding:6px 8px;text-align:left}th{background:#f3f4f6;font-size:12px}
 .r{text-align:right}.c{text-align:center}.totals{width:50%;margin-left:auto;margin-top:12px}.totals td:first-child{background:#f3f4f6}
-.sign{display:flex;justify-content:space-between;margin-top:48px}.sign div{border-top:1px solid #111;padding-top:4px;min-width:180px;text-align:center}
+.sign{display:flex;justify-content:space-between;margin-top:48px}.sign div{position:relative;border-top:1px solid #111;padding-top:4px;min-width:180px;text-align:center}
 .note{margin-top:16px;text-align:center;font-size:12px}.bar{max-width:800px;margin:0 auto 12px;display:flex;gap:8px}
 .bar button,.bar a{font:inherit;padding:8px 14px;border:1px solid #111;background:#fff;color:#111;text-decoration:none;cursor:pointer}
 .void{color:#b91c1c;font-weight:700;border:2px solid #b91c1c;padding:4px 10px;display:inline-block;margin-bottom:8px}
@@ -122,7 +122,7 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #111;padding:6p
     </div>
 
     <div class="sign">
-        <div>Signature / Stamp · <span dir="rtl">امضا / مهر</span></div>
+        @if (\App\Models\User::signs($maker = \App\Models\User::maker($sale)))<div>@include('partials.signature', ['maker' => $maker])Signature / Stamp · <span dir="rtl">امضا / مهر</span></div>@else<span></span>@endif
         <div>Received by · <span dir="rtl">تسلیم شد</span></div>
     </div>
 

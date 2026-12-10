@@ -1419,5 +1419,22 @@
     "Goods are ready: take them from the stock": "اجناس آماده است: از گدام خارج شود",
     "Not made yet": "هنوز تولید نشده",
     "The goods were taken from the stock.": "اجناس از گدام خارج شد.",
-    "Goods of sale :number taken from the stock": "اجناس فروش :number از گدام خارج شد"
+    "Goods of sale :number taken from the stock": "اجناس فروش :number از گدام خارج شد",
+    "Signature / stamp": "امضا / مهر",
+    "My signature / stamp": "امضا / مهر من",
+    "Signature / stamp of :name": "امضا / مهر :name",
+    "Now": "فعلاً",
+    "Change": "تغییر",
+    "Printed in the signature box of every paper :name makes: bills, quotations, delivery notes, receipts, purchases, lab tests. Without one the box stays empty.": "در خانه امضای هر کاغذی که :name می‌سازد چاپ می‌شود: بل‌ها، نرخنامه‌ها، تحویل‌نامه‌ها، رسیدها، خریدها، آزمایش‌های لابراتوار. بدون آن، خانه خالی می‌ماند.",
+    "No signature yet: the signature box of the papers stays empty.": "هنوز امضا نیست: خانه امضای کاغذها خالی می‌ماند.",
+    "Remove the signature?": "امضا حذف شود؟",
+    "Picture of the signature or stamp": "تصویر امضا یا مهر",
+    "Best: a PNG with a see-through background, signed in dark ink on white paper. PNG, JPG or WEBP.": "بهترین: PNG با پس‌زمینه شفاف، امضا با رنگ تیره روی کاغذ سفید. PNG، JPG یا WEBP.",
+    "The signature was saved. It is printed on the papers made by :name.": "امضا ذخیره شد. روی کاغذهای :name چاپ می‌شود.",
+    "The signature was removed. The signature box of :name's papers stays empty.": "امضا حذف شد. خانه امضای کاغذهای :name خالی می‌ماند.",
+    "Put the signature / stamp on the papers": "امضا / مهر روی کاغذها گذاشته شود",
+    "On: the papers carry the signature box, with the picture when there is one.": "روشن: کاغذها خانه امضا دارند، با تصویر اگر باشد.",
+    "Off: the papers carry no signature and no signature label.": "خاموش: کاغذها نه امضا دارند و نه نوشته امضا.",
+    "Signature on: the papers made by :name carry the signature box.": "امضا روشن شد: کاغذهای :name خانه امضا دارند.",
+    "Signature off: the papers made by :name carry no signature and no signature label.": "امضا خاموش شد: کاغذهای :name نه امضا دارند و نه نوشته امضا."
 }

@@ -22,7 +22,7 @@ class PermissionTest extends TestCase
     {
         Permissions::sync();
         $known = array_flip(Access::all());
-        $open = ['login', 'login.store', 'logout', 'preferences.calendar', 'preferences.locale', 'company.logo', 'dashboard', 'reports.index'];
+        $open = ['login', 'login.store', 'logout', 'preferences.calendar', 'preferences.locale', 'company.logo', 'dashboard', 'reports.index', 'signature.mine', 'signature.mine.update', 'signature.mine.destroy', 'signature.mine.picture', 'signature.mine.toggle'];
         $samples = ['type' => 'customer', 'kind' => 'in', 'screen' => 'leave', 'group' => 'customers', 'id' => '1'];
         $types = ['items' => 'raw', 'lookups' => 'department', 'stock-docs' => 'transfer', 'assets' => 'depreciation'];
 

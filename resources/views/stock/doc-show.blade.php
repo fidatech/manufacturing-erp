@@ -1,5 +1,6 @@
 @extends(request()->boolean('print') ? 'layouts.print' : 'layouts.app', ['title' => $title])
 
+@php $printMaker = \App\Models\User::maker($doc); @endphp
 @section('content')
 <x-page-header :title="$title" icon="right-left" :crumbs="[[\App\Http\Controllers\Inventory\StockDocController::names()[$type], route('stock-docs.index', ['type' => $type])], [$doc->number]]">
     <a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" data-print target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print') }}</a>

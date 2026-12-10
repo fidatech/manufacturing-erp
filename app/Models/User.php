@@ -17,7 +17,7 @@ class User extends Authenticatable
     /** The role that may do everything. It cannot be edited or removed. */
     public const ADMIN_ROLE = 'Administrator';
 
-    protected $fillable = ['name', 'email', 'password', 'is_active', 'calendar', 'locale'];
+    protected $fillable = ['name', 'email', 'password', 'is_active', 'calendar', 'locale', 'signature_path', 'signature_enabled'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -45,6 +45,45 @@ class User extends Authenticatable
     }
 
     /** The name with the job the person does here, for papers they sign: "Hameed · Lab Manager". */
+    /** The person's signature or stamp, inside the page itself; null when they have not uploaded one. */
+    public function signatureImage(): ?string
+    {
+        static $made = [];
+        $path = $this->signature_path;
+        if (! $this->signsPapers() || ! $path || ! \Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
+            return null;
+        }
+
+        return $made[$path] ??= 'data:'.(\Illuminate\Support\Facades\Storage::disk('local')->mimeType($path) ?: 'image/png')
+            .';base64,'.base64_encode(\Illuminate\Support\Facades\Storage::disk('local')->get($path));
+    }
+
+    /** False when the person turned their signature off: their papers carry no signature and no signature label. */
+    public function signsPapers(): bool
+    {
+        return $this->signature_enabled === null || (bool) $this->signature_enabled;
+    }
+
+    /** Whether a paper made by $maker shows its signature box (unknown maker: yes, as before). */
+    public static function signs(?self $maker): bool
+    {
+        return ! $maker || $maker->signsPapers();
+    }
+
+    /** Who made a paper (its created_by, or its creator), to print their signature on it. */
+    public static function maker(?object $record): ?self
+    {
+        if (! $record) {
+            return null;
+        }
+        if (method_exists($record, 'creator') && $record->creator instanceof self) {
+            return $record->creator;
+        }
+        $id = $record->created_by ?? null;
+
+        return $id ? self::find($id) : null;
+    }
+
     public function signature(): string
     {
         $role = $this->getRoleNames()->first();

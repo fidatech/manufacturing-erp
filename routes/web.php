@@ -79,6 +79,17 @@ Route::middleware('auth')->group(function () use ($crud) {
 
     // Users, roles, audit log, documents
     $crud('users', UserController::class, 'users');
+    // signatures and stamps printed on the papers each user makes
+    Route::get('my-signature', [\App\Http\Controllers\Admin\SignatureController::class, 'edit'])->name('signature.mine');
+    Route::post('my-signature', [\App\Http\Controllers\Admin\SignatureController::class, 'update'])->name('signature.mine.update');
+    Route::delete('my-signature', [\App\Http\Controllers\Admin\SignatureController::class, 'destroy'])->name('signature.mine.destroy');
+    Route::post('my-signature/switch', [\App\Http\Controllers\Admin\SignatureController::class, 'toggle'])->name('signature.mine.toggle');
+    Route::get('my-signature/picture', [\App\Http\Controllers\Admin\SignatureController::class, 'show'])->name('signature.mine.picture');
+    Route::get('users/{id}/signature', [\App\Http\Controllers\Admin\SignatureController::class, 'edit'])->name('users.signature')->whereNumber('id');
+    Route::post('users/{id}/signature', [\App\Http\Controllers\Admin\SignatureController::class, 'update'])->name('users.signature.update')->whereNumber('id');
+    Route::delete('users/{id}/signature', [\App\Http\Controllers\Admin\SignatureController::class, 'destroy'])->name('users.signature.destroy')->whereNumber('id');
+    Route::post('users/{id}/signature/switch', [\App\Http\Controllers\Admin\SignatureController::class, 'toggle'])->name('users.signature.toggle')->whereNumber('id');
+    Route::get('users/{id}/signature/picture', [\App\Http\Controllers\Admin\SignatureController::class, 'show'])->name('users.signature.picture')->whereNumber('id');
     $crud('roles', RoleController::class, 'roles');
     Route::get('permissions', [RoleController::class, 'permissions'])->name('permissions');
     Route::get('audit-log', [AuditController::class, 'index'])->name('audit.index');

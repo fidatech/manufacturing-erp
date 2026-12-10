@@ -1,5 +1,6 @@
 @extends(request()->boolean('print') ? 'layouts.print' : 'layouts.app', ['title' => __('Lab test').' '.$test->number])
 
+@php $printMaker = \App\Models\User::maker($test); @endphp
 @section('content')
 <x-page-header :title="__('Lab test').' '.$test->number" icon="vial" :crumbs="[[__('Lab Tests'), route('lab.index')], [$test->number]]">
     <a class="btn btn-outline-soft" href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" data-print target="_blank" rel="noopener"><x-icon name="print" class="me-1" /> {{ __('Print') }}</a>

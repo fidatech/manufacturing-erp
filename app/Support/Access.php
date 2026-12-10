@@ -337,6 +337,9 @@ class Access
         $need = match (true) {
             in_array($name, ['logout', 'preferences.calendar', 'preferences.locale', 'login', 'login.store', 'company.logo'], true) => null,
             $name === 'dashboard' => null,
+            // everyone may set their own signature; anyone else's is part of managing users
+            str_starts_with($name, 'signature.mine') => null,
+            str_starts_with($name, 'users.signature') => ['user.edit'],
 
             // accounts of every kind: the kind is in the address
             $base === 'accounts' => $crud(self::accountScreen((string) $p('type'))),

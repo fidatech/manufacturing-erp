@@ -28,6 +28,7 @@ class DemoGuard
             in_array($name, ['users.update', 'users.destroy'], true) => $id === (int) User::where('email', config('demo.email'))->value('id'),
             in_array($name, ['roles.update', 'roles.destroy'], true) => $id === (int) \Spatie\Permission\Models\Role::where('name', User::ADMIN_ROLE)->value('id'),
             $name === 'company.update' => true,
+            in_array($name, ['signature.mine.update', 'users.signature.update'], true) => true,   // a picture every visitor would see
             default => false,
         };
         if (! $blocked) {

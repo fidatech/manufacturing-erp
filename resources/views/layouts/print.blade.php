@@ -52,7 +52,7 @@ body{margin:0;padding:18px;background:#eef0f3;color:#111827;font-size:13px;-webk
 .paper-body .stmt{gap:14px}.paper-body .stmt-id{border:1px solid var(--paper-line);border-top:1px solid var(--paper-line);border-radius:10px}.paper-body .stmt-id>.card-body{padding:14px 16px}.paper-body .stmt-who .avatar{display:none}.paper-body .stmt-cards>*{width:25%}.paper-body .stat-card{border:1px solid var(--paper-line);border-radius:10px;padding:10px 14px;gap:2px}.paper-body .stat-card .sc-icon{display:none}.paper-body .stat-card .sc-value{font-size:16px}.paper-body .stmt-ledger-head{padding:6px 0;border:0}.paper-body .stmt-table thead th{position:static}.paper-body .stmt-close{margin:12px 0 0;border:2px solid var(--paper-accent);background:none}.paper-body .stmt-foot,.paper-body .stmt-legend{display:none}.paper-body .badge-soft{background:none;padding:0;color:#374151}
 .paper-body .table td,.paper-body .table th{display:table-cell}.paper-body .table tr{display:table-row}
 .paper-sign{display:flex;justify-content:space-between;gap:24px;margin-top:56px;break-inside:avoid}
-.paper-sign div{flex:1;max-width:210px;border-top:1px solid #111827;padding-top:5px;text-align:center;font-size:11.5px}
+.paper-sign div{position:relative;flex:1;max-width:210px;border-top:1px solid #111827;padding-top:5px;text-align:center;font-size:11.5px}
 .paper-foot{margin-top:22px;padding-top:10px;border-top:1px solid var(--paper-line);display:flex;justify-content:space-between;gap:12px;font-size:10.5px;color:#6b7280}
 
 @media print{body{background:#fff;padding:0}.paper-bar{display:none}.paper{max-width:none;border-radius:0;box-shadow:none}.paper-head{padding:0 4px 14px}.paper-body{padding:16px 4px 0}}
@@ -99,7 +99,7 @@ body{margin:0;padding:18px;background:#eef0f3;color:#111827;font-size:13px;-webk
         @yield('content')
 
         <div class="paper-sign">
-            <div>{{ __('Prepared by') }}</div>
+            @if (\App\Models\User::signs($printMaker ?? null))<div>@include('partials.signature', ['maker' => $printMaker ?? null]){{ __('Prepared by') }}@if (! empty($printMaker)) · {{ $printMaker->name }}@endif</div>@endif
             <div>{{ __('Checked by') }}</div>
             <div>{{ __('Approved by') }}</div>
         </div>

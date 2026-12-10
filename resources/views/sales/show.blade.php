@@ -1,5 +1,6 @@
 @extends('layouts.app', ['title' => $title])
 
+@php $printMaker = \App\Models\User::maker($sale); @endphp
 @section('content')
 <x-page-header :title="$title" icon="file-invoice-dollar" :crumbs="[[\App\Http\Controllers\Trade\SaleController::names()[$sale->type], route('sales.index', ['type' => $sale->type])], [$sale->number]]">
     {{-- the bill as the client's own paper bill: Print goes to the printer, PDF downloads the file; no other Excel/PDF buttons here --}}

@@ -60,6 +60,7 @@ class UserController extends CrudController
             'Email address' => fn (User $u) => $u->email,
             'Role' => fn (User $u) => $u->roles->pluck('name')->implode(', '),
             'May sign in' => fn (User $u) => $u->is_active ? __('Yes') : __('No'),
+            'Signature / stamp' => fn (User $u) => new \Illuminate\Support\HtmlString('<a href="'.e(route('users.signature', ['id' => $u->id])).'">'.e($u->signature_path ? __('Change') : __('Add')).'</a>'.($u->signsPapers() ? '' : ' <span class="badge-soft secondary">'.e(__('Off')).'</span>')),
         ];
     }
 
