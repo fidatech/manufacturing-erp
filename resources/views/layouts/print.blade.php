@@ -54,12 +54,13 @@ body{margin:0;padding:18px;background:#eef0f3;color:#111827;font-size:13px;-webk
 .paper-sign{display:flex;justify-content:space-between;gap:24px;margin-top:56px;break-inside:avoid}
 .paper-sign div{flex:1;max-width:210px;border-top:1px solid #111827;padding-top:5px;text-align:center;font-size:11.5px}
 .paper-foot{margin-top:22px;padding-top:10px;border-top:1px solid var(--paper-line);display:flex;justify-content:space-between;gap:12px;font-size:10.5px;color:#6b7280}
-@page{size:A4;margin:10mm}
+
 @media print{body{background:#fff;padding:0}.paper-bar{display:none}.paper{max-width:none;border-radius:0;box-shadow:none}.paper-head{padding:0 4px 14px}.paper-body{padding:16px 4px 0}}
 @media (max-width:600px){.paper-head{flex-direction:column;align-items:flex-start}.paper-doc{text-align:start}}
 </style>
 {{ \App\Support\Fonts::style() }}
 @include('partials.pdf', ['pdfName' => ($title ?? __('Report')).' - '.$company])
+@include('partials.print-margins', ['margin' => 10])
 </head>
 <body>
 <div class="paper-bar">

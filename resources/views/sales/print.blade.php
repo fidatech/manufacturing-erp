@@ -22,6 +22,7 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #111;padding:6p
 </style>
 {{ \App\Support\Fonts::style() }}
 @include('partials.pdf')
+@include('partials.print-margins', ['margin' => 10])
 </head>
 <body>
 @php

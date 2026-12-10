@@ -58,11 +58,12 @@ table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px s
 .sign{text-align:right;direction:rtl;vertical-align:middle!important;font-size:16px;padding-right:12px!important}
 .note{text-align:center;direction:rtl;font-size:11.5px;line-height:1.6;padding:6px 16px!important;min-height:28px;white-space:normal;overflow-wrap:anywhere;overflow:visible!important}
 .void{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%) rotate(-18deg);border:5px solid #000;padding:8px 26px;font-size:46px;font-weight:900;opacity:.35;letter-spacing:4px;pointer-events:none}
-@page{size:A4;margin:8mm}
+
 @media print{body{background:#fff;padding:0}.bar{display:none}.sheet{max-width:none;padding:0}}
 </style>
 {{ \App\Support\Fonts::style() }}
 @include('partials.pdf')
+@include('partials.print-margins', ['margin' => 8])
 </head>
 <body>
 <div class="bar">

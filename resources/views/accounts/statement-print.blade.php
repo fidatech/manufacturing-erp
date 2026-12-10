@@ -67,12 +67,13 @@ tr{break-inside:avoid}
 .sign{display:flex;justify-content:space-between;gap:24px;margin-top:60px;break-inside:avoid}
 .sign div{flex:1;max-width:210px;border-top:1px solid var(--ink);padding-top:5px;text-align:center;font-size:11.5px}
 .foot{margin-top:22px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:10.5px;color:var(--muted)}
-@page{size:A4;margin:10mm}
+
 @media print{body{background:#fff;padding:0}.bar{display:none}.sheet{max-width:none;border-radius:0;box-shadow:none}.pad{padding:16px 4px 0}.head{padding:0 4px 14px}}
 @media (max-width:600px){.head{flex-direction:column;align-items:flex-start}.doc{text-align:start}.info{grid-template-columns:1fr}.sums{grid-template-columns:1fr 1fr}}
 </style>
 {{ \App\Support\Fonts::style() }}
 @include('partials.pdf')
+@include('partials.print-margins', ['margin' => 10])
 </head>
 <body>
 <div class="bar">

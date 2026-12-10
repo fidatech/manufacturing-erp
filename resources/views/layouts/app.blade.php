@@ -6,6 +6,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ text_dir() }}" data-bs-theme="light" data-sidebar="light" data-layout="vertical" data-primary="blue" data-width="fluid" data-icons="{{ asset_v('icons.svg') }}" data-home="{{ route('dashboard') }}">
 <head>
     @include('partials.head')
+@include('partials.print-margins', ['margin' => 12])
 </head>
 <body @if (! \App\Support\Access::allowsUrl(auth()->user(), request()->fullUrlWithQuery(['print' => 1]))) data-no-print @endif>
 <div class="app-wrapper">

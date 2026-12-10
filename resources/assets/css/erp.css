@@ -186,7 +186,7 @@
 }
 
 @media print {
-    @page { size: A4; margin: 12mm; }
+    /* the page margins come from partials/print-margins (no browser address on the paper) */
     body { font-size: 12px; color: #000; }
     /* the paper has its own heading, so the screen title bar is not printed */
     .app-content:has(.letterhead) .page-header { display: none !important; }

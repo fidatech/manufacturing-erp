@@ -45,6 +45,7 @@
 </style>
 {{ \App\Support\Fonts::style() }}
 @include('partials.pdf')
+@include('partials.print-margins', ['margin' => 10])
 </head>
 <body>
 <div class="bar">

@@ -44,6 +44,7 @@ td{padding:8px 10px;border-bottom:1px solid #e5e7eb}
 </style>
 {{ \App\Support\Fonts::style() }}
 @include('partials.pdf')
+@include('partials.print-margins', ['margin' => 10])
 </head>
 <body>
 <div class="bar">
