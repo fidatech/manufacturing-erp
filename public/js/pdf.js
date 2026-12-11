@@ -99,6 +99,10 @@
         return fetch(file, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
     };
 
+    // Safari's engine (every browser on iPhone and iPad, and Safari on a Mac), not Chrome or Edge
+    var webkit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR|Android/.test(navigator.userAgent)
+        || /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
     // ---- 2. the paper as a picture: the browser draws it inside an SVG ----
     var draw = function (parts) {
         var css = parts[0], icons = parts[1];
@@ -133,6 +137,19 @@
                 ctx.fillStyle = '#fff';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                // Safari (iPhone, iPad, Mac) draws the SVG before the pictures inside it have loaded, so the logo,
+                // the QR code and the signatures came out empty. There each picture is painted again from the page
+                // itself, where it is already loaded, at the same place ('multiply', so white around it shows nothing).
+                if (webkit) {
+                    var at = root.getBoundingClientRect();
+                    ctx.globalCompositeOperation = 'multiply';
+                    Array.prototype.forEach.call(root.querySelectorAll('img'), function (pic) {
+                        var r = pic.getBoundingClientRect();
+                        if (!pic.complete || !pic.naturalWidth || !r.width || !r.height || getComputedStyle(pic).visibility === 'hidden') return;
+                        try { ctx.drawImage(pic, (r.left - at.left) * SCALE, (r.top - at.top) * SCALE, r.width * SCALE, r.height * SCALE); } catch (err) { /* a picture that cannot be painted is left out */ }
+                    });
+                    ctx.globalCompositeOperation = 'source-over';
+                }
                 resolve({ canvas: canvas, width: width, height: height });
             };
             img.onerror = function () { reject(new Error('The paper could not be drawn.')); };
@@ -215,6 +232,13 @@
 
     var start = function () {
         (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve())
+            // every picture on the paper loaded and ready to paint first (logo, QR code, signatures)
+            .then(function () {
+                return Promise.all(Array.prototype.map.call(root.querySelectorAll('img'), function (pic) {
+                    var ready = pic.complete ? Promise.resolve() : new Promise(function (done) { pic.addEventListener('load', done); pic.addEventListener('error', done); });
+                    return ready.then(function () { return pic.decode ? pic.decode().catch(function () {}) : null; });
+                }));
+            })
             .then(function () { return Promise.all([styles(), sprite()]); })
             .then(draw)
             .then(function (picture) { return jpegs(picture, cuts(picture)); })
