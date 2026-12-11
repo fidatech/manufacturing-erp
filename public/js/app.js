@@ -586,6 +586,28 @@ var busy = function (button, on) {
 button.classList.toggle('is-busy', on);
 if (on) { button.setAttribute('aria-disabled', 'true'); } else { button.removeAttribute('aria-disabled'); }
 };
+var phone = /Android|iPad|iPhone|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var xsrf = function () {
+var m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+return m ? decodeURIComponent(m[1]) : '';
+};
+var savePdf = function (blob, name, store) {
+var direct = function () {
+var a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = name || 'document.pdf';
+document.body.appendChild(a);
+a.click();
+setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+};
+if (!phone || !store || !window.fetch) { direct(); return Promise.resolve(); }
+return fetch(store, {
+method: 'POST', credentials: 'same-origin', body: blob,
+headers: { 'Content-Type': 'application/pdf', 'Accept': 'application/json', 'X-File-Name': encodeURIComponent(name || 'document.pdf'), 'X-XSRF-TOKEN': xsrf(), 'X-Requested-With': 'XMLHttpRequest' }
+}).then(function (r) { if (!r.ok) throw new Error('PDF not kept: ' + r.status); return r.json(); })
+.then(function (d) { window.location.href = d.url; })
+.catch(function (err) { if (window.console) console.error(err); direct(); });
+};
 document.addEventListener('click', function (e) {
 var button = e.target.closest('a[data-pdf], a[data-print]');
 if (!button || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
@@ -595,11 +617,6 @@ var url = new URL(button.href, window.location.href);
 url.searchParams.set('print', '1');
 busy(button, true);
 var apple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-var pdfTab = null;
-if (button.hasAttribute('data-print') && apple) {
-pdfTab = window.open('', '_blank');
-if (pdfTab) { try { pdfTab.document.write('<p style="font:16px system-ui;padding:24px">' + ERP.escape(T.preparing || 'Preparing the paper…') + '</p>'); } catch (err) { /* nothing */ } }
-}
 if (button.hasAttribute('data-print') && !apple) {
 url.searchParams.delete('pdf');
 var printFrame = paperFrame(url.toString());
@@ -622,17 +639,8 @@ var frame = paperFrame(url.toString());
 var finish = function () { window.removeEventListener('message', got); clearTimeout(timer); busy(button, false); setTimeout(function () { frame.remove(); }, 500); };
 var got = function (m) {
 if (m.origin !== window.location.origin || m.source !== frame.contentWindow || !m.data || !m.data.type) return;
-if (m.data.type === 'erp-pdf' && m.data.blob && pdfTab) {
-pdfTab.location.href = URL.createObjectURL(m.data.blob);
-finish();
-} else if (m.data.type === 'erp-pdf' && m.data.blob) {
-var a = document.createElement('a');
-a.href = URL.createObjectURL(m.data.blob);
-a.download = m.data.name || 'document.pdf';
-document.body.appendChild(a);
-a.click();
-setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-finish();
+if (m.data.type === 'erp-pdf' && m.data.blob) {
+savePdf(m.data.blob, m.data.name || 'document.pdf', T.pdfStore).then(finish, finish);
 } else if (m.data.type === 'erp-pdf-failed') {
 finish();
 window.open(url.toString(), '_blank', 'noopener');

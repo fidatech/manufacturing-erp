@@ -43,7 +43,7 @@ td{padding:8px 10px;border-bottom:1px solid #e5e7eb}
 @media print{body{background:#fff;padding:0}.sheet{border:0;border-radius:0;padding:0;max-width:none}.bar{display:none}}
 </style>
 {{ \App\Support\Fonts::style() }}
-@include('partials.pdf')
+@include('partials.pdf', ['pdfName' => $title.' '.$entry->number])
 @include('partials.print-margins', ['margin' => 10])
 </head>
 <body>

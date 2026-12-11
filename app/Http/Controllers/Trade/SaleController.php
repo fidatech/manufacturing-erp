@@ -141,7 +141,7 @@ class SaleController extends Controller
         $sale = $this->find($request);
 
         $delivery = $request->query('paper') === 'delivery';
-        $title = self::singular($sale->type).' '.$sale->number;
+        $title = ($delivery ? __('Delivery note') : self::singular($sale->type)).' '.$sale->number;
 
         // a sales bill prints like the client's own paper bill; quotations, orders, returns and delivery notes keep the plain paper
         if ($sale->type === 'invoice' && ! $delivery) {

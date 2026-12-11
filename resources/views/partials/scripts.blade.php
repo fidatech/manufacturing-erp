@@ -2,6 +2,7 @@
     $erpText = [
         'cancel' => __('app.actions.cancel'),
         'preparing' => __('Preparing the paper…'),
+        'pdfStore' => route('papers.pdf.store'),
         'confirmOk' => __('app.actions.yes'),
         'confirmTitle' => __('app.actions.confirm_title'),
         'noResults' => __('app.nav.no_results'),

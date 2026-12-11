@@ -79,6 +79,9 @@ Route::middleware('auth')->group(function () use ($crud) {
 
     // Users, roles, audit log, documents
     $crud('users', UserController::class, 'users');
+    // PDFs made in the browser, handed back as real files (phones cannot save a blob:)
+    Route::post('papers/pdf', [\App\Http\Controllers\Papers\PdfFileController::class, 'store'])->name('papers.pdf.store');
+    Route::get('papers/pdf/{token}/{name}', [\App\Http\Controllers\Papers\PdfFileController::class, 'show'])->name('papers.pdf.file')->where('name', '.+');
     // signatures and stamps printed on the papers each user makes
     Route::get('my-signature', [\App\Http\Controllers\Admin\SignatureController::class, 'edit'])->name('signature.mine');
     Route::post('my-signature', [\App\Http\Controllers\Admin\SignatureController::class, 'update'])->name('signature.mine.update');

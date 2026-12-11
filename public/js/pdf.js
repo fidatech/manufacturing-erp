@@ -22,19 +22,36 @@
     document.documentElement.classList.add('is-pdf');
 
     var tell = function (message) { if (inFrame) window.parent.postMessage(message, window.location.origin); };
+
+    // Phones (Android, iPhone, iPad) cannot save a PDF that lives only inside the page (a blob: address): it did not
+    // download, and sharing it sent the blob: address. There the PDF goes to the server once and comes back as a
+    // real file download, which saves and shares as the PDF itself. Computers save it straight away.
+    var phone = /Android|iPad|iPhone|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var xsrf = function () {
+        var m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+        return m ? decodeURIComponent(m[1]) : '';
+    };
+    var savePdf = function (blob, name, store) {
+        var direct = function () {
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = name || 'document.pdf';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+        };
+        if (!phone || !store || !window.fetch) { direct(); return Promise.resolve(); }
+        return fetch(store, {
+            method: 'POST', credentials: 'same-origin', body: blob,
+            headers: { 'Content-Type': 'application/pdf', 'Accept': 'application/json', 'X-File-Name': encodeURIComponent(name || 'document.pdf'), 'X-XSRF-TOKEN': xsrf(), 'X-Requested-With': 'XMLHttpRequest' }
+        }).then(function (r) { if (!r.ok) throw new Error('PDF not kept: ' + r.status); return r.json(); })
+          .then(function (d) { window.location.href = d.url; })
+          .catch(function (err) { if (window.console) console.error(err); direct(); });
+    };
+    var store = (document.querySelector('script[data-pdf-store]') || { getAttribute: function () { return ''; } }).getAttribute('data-pdf-store');
     var hand = function (blob) {
         if (inFrame) { tell({ type: 'erp-pdf', name: name, blob: blob }); return; }
-        // iPhone and iPad: the PDF opens in the tab, to print or share from there
-        if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
-            window.location.href = URL.createObjectURL(blob);
-            return;
-        }
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = name;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+        savePdf(blob, name, store);
     };
     var fail = function (err) {
         if (window.console) console.error(err);

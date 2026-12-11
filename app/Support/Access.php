@@ -339,6 +339,8 @@ class Access
             $name === 'dashboard' => null,
             // everyone may set their own signature; anyone else's is part of managing users
             str_starts_with($name, 'signature.mine') => null,
+            // a PDF the person just made of a paper they could open
+            str_starts_with($name, 'papers.pdf') => null,
             str_starts_with($name, 'users.signature') => ['user.edit'],
 
             // accounts of every kind: the kind is in the address
