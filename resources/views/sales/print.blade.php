@@ -126,7 +126,8 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #111;padding:6p
         // the delivery note's boxes can be turned off (Company settings); the signature also by its maker
         $maker = \App\Models\User::maker($sale);
         $signBox = \App\Models\User::signs($maker) && (! $delivery || paper_box('dn', 'signature'));
-        $receivedBox = ! $delivery || paper_box('dn', 'received');
+        // on the delivery note, 'received by' goes with the signature: no signature / stamp, no 'received by' either
+        $receivedBox = ! $delivery || ($signBox && paper_box('dn', 'received'));
     @endphp
     @if ($signBox || $receivedBox)
         <div class="sign">

@@ -1475,5 +1475,6 @@
     "A check during production, before the product is finished (for example the mix before filling).": "د تولید پر مهال کتنه، مخکې له دې چې محصول بشپړ شي (د بېلګې په توګه د ډکولو مخکې مخلوط).",
     "The finished product: choose its production batch, or the product by name with its batch number. This test decides whether the batch passed.": "بشپړ محصول: د تولید بچ یې وټاکئ، یا محصول په نوم او د بچ شمېرې سره. دا ازموینه ټاکي چې بچ بریالی شو که نه.",
     "Or choose the product it becomes:": "یا هغه محصول وټاکئ چې ترې جوړېږي:",
-    "See all": "ټول وګورئ"
+    "See all": "ټول وګورئ",
+    "Delivery note: received by (only with the signature / stamp)": "د سپارلو پاڼه: ترلاسه کوونکی (یوازې له لاسلیک / مهر سره)"
 }

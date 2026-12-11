@@ -101,7 +101,15 @@ class SignatureTest extends TestCase
             'lines' => [['item_id' => $item->id, 'qty' => 1, 'price' => 5]], 'made_later' => 1]);
         $this->get(route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']))->assertOk()->assertDontSee('Received by')->assertSee('Signature / Stamp');
         $this->put(route('company.update'), ['company_name' => 'Kanozay', 'paper_dn_signature' => '0', 'paper_dn_received' => '1', 'paper_grn_signature' => '1', 'paper_grn_received' => '0']);
-        $this->get(route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']))->assertSee('Received by')->assertDontSee('Signature / Stamp');
+        // the signature / stamp off on the delivery note: 'received by' goes too
+        $this->get(route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']))->assertDontSee('Received by')->assertDontSee('Signature / Stamp');
+        // ... also when the person who made it turned their signature off
+        $this->put(route('company.update'), ['company_name' => 'Kanozay', 'paper_dn_signature' => '1', 'paper_dn_received' => '1', 'paper_grn_signature' => '1', 'paper_grn_received' => '0']);
+        $this->get(route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']))->assertSee('Received by')->assertSee('Signature / Stamp');
+        \App\Models\User::find($sale->created_by)->forceFill(['signature_enabled' => false])->save();
+        $this->get(route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']))->assertDontSee('Received by')->assertDontSee('Signature / Stamp');
+        \App\Models\User::find($sale->created_by)->forceFill(['signature_enabled' => true])->save();
+        $this->put(route('company.update'), ['company_name' => 'Kanozay', 'paper_dn_signature' => '0', 'paper_dn_received' => '1', 'paper_grn_signature' => '1', 'paper_grn_received' => '0']);
         $this->get(route('purchases.show', ['id' => $grn->id, 'print' => 1]))->assertSee('Signature / Stamp')->assertDontSee('Received by');
         // the bill has its own lines only: no empty rows
         $this->assertSame(1, substr_count($this->get(route('sales.print', ['id' => $sale->id]))->getContent(), '<tr class="line">'));

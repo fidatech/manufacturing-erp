@@ -1475,5 +1475,6 @@
     "A check during production, before the product is finished (for example the mix before filling).": "بررسی در جریان تولید، پیش از آماده شدن محصول (مثلاً مخلوط پیش از پرکردن).",
     "The finished product: choose its production batch, or the product by name with its batch number. This test decides whether the batch passed.": "محصول آماده: بچ تولید آن را انتخاب کنید، یا محصول را با نام و شماره بچ. این آزمایش تعیین می‌کند که بچ کامیاب شده یا نه.",
     "Or choose the product it becomes:": "یا محصولی را که از آن ساخته می‌شود انتخاب کنید:",
-    "See all": "همه را ببینید"
+    "See all": "همه را ببینید",
+    "Delivery note: received by (only with the signature / stamp)": "تحویل‌نامه: تسلیم شد (فقط با امضا / مهر)"
 }
