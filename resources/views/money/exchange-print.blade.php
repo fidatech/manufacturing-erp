@@ -48,10 +48,7 @@
 @include('partials.print-margins', ['margin' => 10])
 </head>
 <body>
-<div class="bar">
-    @include('partials.paper-bar')
-    <a href="{{ route('exchange.index') }}">{{ __('Back') }}</a>
-</div>
+@include('partials.paper-bar', ['back' => route('exchange.index'), 'paperTitle' => __('Exchange receipt').' '.$exchange->number])
 <div class="sheet" data-paper>
     <div class="head">
         @if ($logo)

@@ -76,10 +76,7 @@ tr{break-inside:avoid}
 @include('partials.print-margins', ['margin' => 10])
 </head>
 <body>
-<div class="bar">
-    @include('partials.paper-bar')
-    <a href="{{ route('statement', ['id' => $account->id, 'from' => $from, 'to' => $to]) }}">{{ __('Back') }}</a>
-</div>
+@include('partials.paper-bar', ['back' => route('statement', ['id' => $account->id, 'from' => $from, 'to' => $to]), 'paperTitle' => __('Account statement').' · '.$account->name])
 <div class="sheet" data-paper>
     <div class="head">
         <div class="brand">

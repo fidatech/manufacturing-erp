@@ -129,9 +129,16 @@ class SignatureTest extends TestCase
         $grnMaker->forceFill(['signature_on_delivery' => true])->save();
         $this->post(route('users.signature.toggle', ['id' => $maker->id]), ['signature_on_delivery' => 1]);
         $this->get(route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']))->assertSee('Received by')->assertSee('Signature / Stamp');
+        // turned off in Company settings, 'received by' is off the quotation too
+        \App\Models\Setting::updateOrCreate(['key' => 'paper.dn.received'], ['value' => '0']);
+        app()->forgetInstance('erp.settings');
+        $this->get(route('sales.print', ['id' => $signed->id]))->assertOk()->assertDontSee('Received by')->assertSee('Signature / Stamp');
+        \App\Models\Setting::updateOrCreate(['key' => 'paper.dn.received'], ['value' => '1']);
+        app()->forgetInstance('erp.settings');
+        $this->get(route('sales.print', ['id' => $signed->id]))->assertSee('Received by');
         // every paper has Download PDF and Print on top
-        $this->get(route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']))->assertSee('Download PDF')->assertSee('js/paper.js', false);
-        $this->get(route('purchases.show', ['id' => $grn->id, 'print' => 1]))->assertSee('Download PDF');
+        $this->get(route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']))->assertSee('data-paper-download', false)->assertSee('js/paper.js', false);
+        $this->get(route('purchases.show', ['id' => $grn->id, 'print' => 1]))->assertSee('data-paper-download', false);
 
         // only pictures
         $this->post(route('users.signature.update', ['id' => $seller->id]), ['signature' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')])->assertSessionHasErrors('signature');

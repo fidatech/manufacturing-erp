@@ -72,11 +72,7 @@ table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px s
 @include('partials.print-margins', ['margin' => 8])
 </head>
 <body>
-<div class="bar">
-    @include('partials.paper-bar')
-    <a href="{{ route('sales.show', ['id' => $sale->id]) }}">{{ __('Back') }}</a>
-    <a href="{{ route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']) }}">{{ __('Delivery note') }}</a>
-</div>
+@include('partials.paper-bar', ['back' => route('sales.show', ['id' => $sale->id]), 'links' => [__('Delivery note') => route('sales.print', ['id' => $sale->id, 'paper' => 'delivery'])]])
 <div class="sheet" data-paper>
     @if ($sale->status === 'cancelled')
         <div class="void" dir="rtl">باطل · CANCELLED</div>

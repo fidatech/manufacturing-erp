@@ -37,7 +37,7 @@ class CompanyController extends Controller
     /** Signature boxes of the delivery note and the goods received note, each on or off. */
     public const PAPER_BOXES = [
         'paper.dn.signature' => 'Delivery note: signature / stamp',
-        'paper.dn.received' => 'Delivery note: received by (only with the signature / stamp)',
+        'paper.dn.received' => 'Received by on delivery notes, quotations, orders and returns (only with the signature / stamp)',
         'paper.grn.signature' => 'Goods received note (GRN): signature / stamp',
         'paper.grn.received' => 'Goods received note (GRN): received by',
     ];

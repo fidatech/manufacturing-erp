@@ -47,10 +47,7 @@ td{padding:8px 10px;border-bottom:1px solid #e5e7eb}
 @include('partials.print-margins', ['margin' => 10])
 </head>
 <body>
-<div class="bar">
-    @include('partials.paper-bar')
-    <a href="{{ route('money.index') }}">{{ __('Back') }}</a>
-</div>
+@include('partials.paper-bar', ['back' => route('money.index'), 'paperTitle' => $title.' '.$entry->number])
 <div class="sheet" data-paper>
     <div class="head">
         @if ($logo)

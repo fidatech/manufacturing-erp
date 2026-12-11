@@ -63,10 +63,7 @@ body{margin:0;padding:18px;background:#eef0f3;color:#111827;font-size:13px;-webk
 @include('partials.print-margins', ['margin' => 10])
 </head>
 <body>
-<div class="paper-bar">
-    @include('partials.paper-bar')
-    <a href="{{ request()->fullUrlWithoutQuery(['print']) }}">{{ __('Back') }}</a>
-</div>
+@include('partials.paper-bar', ['back' => request()->fullUrlWithoutQuery(['print'])])
 <div class="paper" data-paper>
     <div class="paper-head">
         <div class="paper-brand">

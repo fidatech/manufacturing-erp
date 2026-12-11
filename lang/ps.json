@@ -1483,5 +1483,8 @@
     "Signature and Received by on": "لاسلیک او «ترلاسه کوونکی» روښانه",
     "Off: no signature and no Received by": "بند: نه لاسلیک او نه «ترلاسه کوونکی»",
     "Delivery notes and GRNs made by :name carry the signature and Received by.": "د :name د سپارلو پاڼې او GRN لاسلیک او «ترلاسه کوونکی» لري.",
-    "Delivery notes and GRNs made by :name carry no signature and no Received by.": "د :name د سپارلو پاڼې او GRN نه لاسلیک لري او نه «ترلاسه کوونکی»."
+    "Delivery notes and GRNs made by :name carry no signature and no Received by.": "د :name د سپارلو پاڼې او GRN نه لاسلیک لري او نه «ترلاسه کوونکی».",
+    "Received by on delivery notes, quotations, orders and returns (only with the signature / stamp)": "«ترلاسه کوونکی» د سپارلو پاڼو، نرخنامو، فرمایشونو او بېرته ستنېدو کې (یوازې له لاسلیک / مهر سره)",
+    "Sales bill": "د پلور بل",
+    "Paper": "پاڼه"
 }

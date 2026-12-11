@@ -77,6 +77,32 @@
         }
     };
 
+    // ---- the paper fits the screen ----
+    // A paper keeps its own A4 layout (the one printed and put in the PDF) and is scaled down as a whole
+    // on a narrow screen, like a PDF viewer: nothing squashed, nothing cut off; pinch to zoom in.
+    var paper = null;
+    var natural = 0;
+    var fit = function () {
+        if (!paper || inFrame) return;
+        if (!natural) {
+            var max = parseFloat(getComputedStyle(paper).maxWidth);
+            natural = isFinite(max) && max > 0 ? max : paper.scrollWidth;
+        }
+        var room = document.documentElement.clientWidth - (window.innerWidth <= 640 ? 16 : 40);
+        var scale = Math.min(1, room / natural);
+        paper.style.width = natural + 'px';
+        paper.style.maxWidth = 'none';
+        paper.style.zoom = scale < 0.999 ? String(Math.round(scale * 1000) / 1000) : '';
+    };
+    var startFit = function () {
+        paper = document.querySelector('[data-paper]');
+        if (!paper) return;
+        fit();
+        window.addEventListener('resize', fit);
+        window.addEventListener('orientationchange', fit);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startFit); else startFit();
+
     if (apple && !inFrame) {
         window.print = function () { window.erpDownloadPdf(document.querySelector('[data-paper-download]')); };
     }

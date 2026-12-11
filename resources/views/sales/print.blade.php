@@ -37,10 +37,7 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #111;padding:6p
     $remaining = \App\Support\Num::sub($sale->total, $sale->received);
     $grand = \App\Support\Num::add($remaining, $sale->previous_balance);
 @endphp
-<div class="bar">
-    @include('partials.paper-bar')
-    <a href="{{ route('sales.show', ['id' => $sale->id]) }}">{{ __('Back') }}</a>
-</div>
+@include('partials.paper-bar', ['back' => route('sales.show', ['id' => $sale->id]), 'links' => $delivery && $sale->type === 'invoice' ? [__('Sales bill') => route('sales.print', ['id' => $sale->id])] : []])
 <div class="sheet" data-paper>
     <div class="head">
         <div>
@@ -127,8 +124,9 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #111;padding:6p
         $signBox = $delivery
             ? \App\Models\User::signsDelivery($maker) && paper_box('dn', 'signature')
             : \App\Models\User::signs($maker);
-        // on the delivery note, 'received by' goes with the signature: no signature / stamp, no 'received by' either
-        $receivedBox = ! $delivery || ($signBox && paper_box('dn', 'received'));
+        // 'received by' (delivery note, quotation, order, return): only with the signature / stamp, and only when the
+        // Company setting and the maker's delivery-note switch allow it; turned off there, it is off on every paper
+        $receivedBox = $signBox && paper_box('dn', 'received') && \App\Models\User::signsDelivery($maker);
     @endphp
     @if ($signBox || $receivedBox)
         <div class="sign">

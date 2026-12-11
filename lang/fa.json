@@ -1483,5 +1483,8 @@
     "Signature and Received by on": "امضا و «تسلیم شد» روشن",
     "Off: no signature and no Received by": "خاموش: نه امضا و نه «تسلیم شد»",
     "Delivery notes and GRNs made by :name carry the signature and Received by.": "تحویل‌نامه‌ها و GRNهای :name امضا و «تسلیم شد» دارند.",
-    "Delivery notes and GRNs made by :name carry no signature and no Received by.": "تحویل‌نامه‌ها و GRNهای :name نه امضا دارند و نه «تسلیم شد»."
+    "Delivery notes and GRNs made by :name carry no signature and no Received by.": "تحویل‌نامه‌ها و GRNهای :name نه امضا دارند و نه «تسلیم شد».",
+    "Received by on delivery notes, quotations, orders and returns (only with the signature / stamp)": "«تسلیم شد» در تحویل‌نامه، نرخنامه، فرمایش و برگشتی (فقط با امضا / مهر)",
+    "Sales bill": "بل فروش",
+    "Paper": "کاغذ"
 }

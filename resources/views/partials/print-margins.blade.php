@@ -15,6 +15,7 @@
     table.print-frame{width:100%;border-collapse:collapse;border:0;margin:0}
     table.print-frame>thead>tr>td,table.print-frame>tfoot>tr>td,table.print-frame>tbody>tr>td{padding:0;border:0}
     .print-frame-band{height:{{ $margin }}mm}
+    [data-paper]{zoom:1!important;width:auto!important;max-width:none!important}
 }
 </style>
 <script>
