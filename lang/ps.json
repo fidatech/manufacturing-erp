@@ -1476,5 +1476,12 @@
     "The finished product: choose its production batch, or the product by name with its batch number. This test decides whether the batch passed.": "بشپړ محصول: د تولید بچ یې وټاکئ، یا محصول په نوم او د بچ شمېرې سره. دا ازموینه ټاکي چې بچ بریالی شو که نه.",
     "Or choose the product it becomes:": "یا هغه محصول وټاکئ چې ترې جوړېږي:",
     "See all": "ټول وګورئ",
-    "Delivery note: received by (only with the signature / stamp)": "د سپارلو پاڼه: ترلاسه کوونکی (یوازې له لاسلیک / مهر سره)"
+    "Delivery note: received by (only with the signature / stamp)": "د سپارلو پاڼه: ترلاسه کوونکی (یوازې له لاسلیک / مهر سره)",
+    "Download PDF": "PDF ښکته کول",
+    "Making the PDF…": "PDF جوړېږي…",
+    "Delivery notes and GRNs": "د سپارلو پاڼې او GRN",
+    "Signature and Received by on": "لاسلیک او «ترلاسه کوونکی» روښانه",
+    "Off: no signature and no Received by": "بند: نه لاسلیک او نه «ترلاسه کوونکی»",
+    "Delivery notes and GRNs made by :name carry the signature and Received by.": "د :name د سپارلو پاڼې او GRN لاسلیک او «ترلاسه کوونکی» لري.",
+    "Delivery notes and GRNs made by :name carry no signature and no Received by.": "د :name د سپارلو پاڼې او GRN نه لاسلیک لري او نه «ترلاسه کوونکی»."
 }

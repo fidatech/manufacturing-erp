@@ -723,6 +723,14 @@
             return;
         }
 
+        // PDF: the paper opens first, with Download PDF and Print on top of it
+        if (button.hasAttribute('data-pdf') && !button.hasAttribute('data-download')) {
+            busy(button, false);
+            url.searchParams.delete('pdf');
+            window.location.href = url.toString();
+            return;
+        }
+
         url.searchParams.set('pdf', '1');
         var frame = paperFrame(url.toString());
         var finish = function () { window.removeEventListener('message', got); clearTimeout(timer); busy(button, false); setTimeout(function () { frame.remove(); }, 500); };

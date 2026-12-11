@@ -17,7 +17,7 @@ class User extends Authenticatable
     /** The role that may do everything. It cannot be edited or removed. */
     public const ADMIN_ROLE = 'Administrator';
 
-    protected $fillable = ['name', 'email', 'password', 'is_active', 'calendar', 'locale', 'signature_path', 'signature_enabled'];
+    protected $fillable = ['name', 'email', 'password', 'is_active', 'calendar', 'locale', 'signature_path', 'signature_enabled', 'signature_on_delivery'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -62,6 +62,15 @@ class User extends Authenticatable
     public function signsPapers(): bool
     {
         return $this->signature_enabled === null || (bool) $this->signature_enabled;
+    }
+
+    /**
+     * Whether a delivery note or GRN made by $maker shows the signature box and 'received by':
+     * no when the maker turned their signature off, or turned it off for delivery notes and GRNs.
+     */
+    public static function signsDelivery(?self $maker): bool
+    {
+        return ! $maker || ($maker->signsPapers() && ($maker->signature_on_delivery === null || (bool) $maker->signature_on_delivery));
     }
 
     /** Whether a paper made by $maker shows its signature box (unknown maker: yes, as before). */

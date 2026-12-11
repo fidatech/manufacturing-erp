@@ -1476,5 +1476,12 @@
     "The finished product: choose its production batch, or the product by name with its batch number. This test decides whether the batch passed.": "محصول آماده: بچ تولید آن را انتخاب کنید، یا محصول را با نام و شماره بچ. این آزمایش تعیین می‌کند که بچ کامیاب شده یا نه.",
     "Or choose the product it becomes:": "یا محصولی را که از آن ساخته می‌شود انتخاب کنید:",
     "See all": "همه را ببینید",
-    "Delivery note: received by (only with the signature / stamp)": "تحویل‌نامه: تسلیم شد (فقط با امضا / مهر)"
+    "Delivery note: received by (only with the signature / stamp)": "تحویل‌نامه: تسلیم شد (فقط با امضا / مهر)",
+    "Download PDF": "دانلود PDF",
+    "Making the PDF…": "PDF ساخته می‌شود…",
+    "Delivery notes and GRNs": "تحویل‌نامه‌ها و رسیدهای اجناس (GRN)",
+    "Signature and Received by on": "امضا و «تسلیم شد» روشن",
+    "Off: no signature and no Received by": "خاموش: نه امضا و نه «تسلیم شد»",
+    "Delivery notes and GRNs made by :name carry the signature and Received by.": "تحویل‌نامه‌ها و GRNهای :name امضا و «تسلیم شد» دارند.",
+    "Delivery notes and GRNs made by :name carry no signature and no Received by.": "تحویل‌نامه‌ها و GRNهای :name نه امضا دارند و نه «تسلیم شد»."
 }

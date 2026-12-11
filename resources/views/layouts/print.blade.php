@@ -64,8 +64,7 @@ body{margin:0;padding:18px;background:#eef0f3;color:#111827;font-size:13px;-webk
 </head>
 <body>
 <div class="paper-bar">
-    <button type="button" onclick="window.print()">{{ __('Print') }}</button>
-    <a href="{{ request()->fullUrlWithQuery(['pdf' => 1]) }}">PDF</a>
+    @include('partials.paper-bar')
     <a href="{{ request()->fullUrlWithoutQuery(['print']) }}">{{ __('Back') }}</a>
 </div>
 <div class="paper" data-paper>

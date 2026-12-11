@@ -17,6 +17,22 @@
             <span class="text-muted small">{{ $person->signsPapers() ? __('On: the papers carry the signature box, with the picture when there is one.') : __('Off: the papers carry no signature and no signature label.') }}</span>
             <noscript><button type="submit" class="btn btn-sm btn-primary">{{ __('Save') }}</button></noscript>
         </form>
+        <hr class="my-3">
+        {{-- delivery notes and GRNs: the signature and 'Received by' on or off --}}
+        <form method="POST" action="{{ $toggle }}" class="d-flex flex-wrap align-items-center gap-3">
+            @csrf
+            <span class="fw-semibold">{{ __('Delivery notes and GRNs') }}</span>
+            @php $onDelivery = $person->signature_on_delivery === null || $person->signature_on_delivery; @endphp
+            <div class="form-check form-check-inline m-0">
+                <input class="form-check-input" type="radio" id="f-dn-on" name="signature_on_delivery" value="1" @checked($onDelivery) onchange="this.form.submit()">
+                <label class="form-check-label" for="f-dn-on">{{ __('Signature and Received by on') }}</label>
+            </div>
+            <div class="form-check form-check-inline m-0">
+                <input class="form-check-input" type="radio" id="f-dn-off" name="signature_on_delivery" value="0" @checked(! $onDelivery) onchange="this.form.submit()">
+                <label class="form-check-label" for="f-dn-off">{{ __('Off: no signature and no Received by') }}</label>
+            </div>
+            <noscript><button type="submit" class="btn btn-sm btn-primary">{{ __('Save') }}</button></noscript>
+        </form>
     </div>
 </div>
 

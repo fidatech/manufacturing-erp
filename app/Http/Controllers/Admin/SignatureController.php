@@ -50,6 +50,15 @@ class SignatureController extends Controller
     public function toggle(Request $request): RedirectResponse
     {
         $user = $this->person($request);
+        // the second switch: delivery notes and GRNs
+        if ($request->has('signature_on_delivery')) {
+            $on = $request->boolean('signature_on_delivery');
+            $user->forceFill(['signature_on_delivery' => $on])->save();
+
+            return back()->with('success', $on
+                ? __('Delivery notes and GRNs made by :name carry the signature and Received by.', ['name' => $user->name])
+                : __('Delivery notes and GRNs made by :name carry no signature and no Received by.', ['name' => $user->name]));
+        }
         $on = $request->boolean('signature_enabled');
         $user->forceFill(['signature_enabled' => $on])->save();
 

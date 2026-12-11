@@ -114,6 +114,25 @@ class SignatureTest extends TestCase
         // the bill has its own lines only: no empty rows
         $this->assertSame(1, substr_count($this->get(route('sales.print', ['id' => $sale->id]))->getContent(), '<tr class="line">'));
 
+        // the second switch on the signature page: delivery notes and GRNs only
+        $this->put(route('company.update'), ['company_name' => 'Kanozay', 'paper_dn_signature' => '1', 'paper_dn_received' => '1', 'paper_grn_signature' => '1', 'paper_grn_received' => '1']);
+        $maker = User::find($sale->created_by);
+        $this->actingAs($maker)->get(route('signature.mine'))->assertSee('Delivery notes and GRNs');
+        $this->post(route('signature.mine.toggle'), ['signature_on_delivery' => 0])->assertSessionHas('success');
+        $this->assertFalse((bool) $maker->fresh()->signature_on_delivery);
+        $this->admin();
+        $this->get(route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']))->assertOk()->assertDontSee('Received by')->assertDontSee('Signature / Stamp');
+        $this->get(route('sales.print', ['id' => $sale->id]))->assertSee('امضا / مهر');   // the bill keeps it
+        $grnMaker = User::find($grn->created_by);
+        $grnMaker->forceFill(['signature_on_delivery' => false])->save();
+        $this->get(route('purchases.show', ['id' => $grn->id, 'print' => 1]))->assertDontSee('Received by')->assertDontSee('Signature / Stamp');
+        $grnMaker->forceFill(['signature_on_delivery' => true])->save();
+        $this->post(route('users.signature.toggle', ['id' => $maker->id]), ['signature_on_delivery' => 1]);
+        $this->get(route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']))->assertSee('Received by')->assertSee('Signature / Stamp');
+        // every paper has Download PDF and Print on top
+        $this->get(route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']))->assertSee('Download PDF')->assertSee('js/paper.js', false);
+        $this->get(route('purchases.show', ['id' => $grn->id, 'print' => 1]))->assertSee('Download PDF');
+
         // only pictures
         $this->post(route('users.signature.update', ['id' => $seller->id]), ['signature' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')])->assertSessionHasErrors('signature');
 

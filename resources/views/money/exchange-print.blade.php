@@ -49,8 +49,7 @@
 </head>
 <body>
 <div class="bar">
-    <button type="button" onclick="window.print()">{{ __('Print') }}</button>
-    <a href="{{ request()->fullUrlWithQuery(['pdf' => 1]) }}">PDF</a>
+    @include('partials.paper-bar')
     <a href="{{ route('exchange.index') }}">{{ __('Back') }}</a>
 </div>
 <div class="sheet" data-paper>

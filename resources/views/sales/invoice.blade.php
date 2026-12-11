@@ -73,8 +73,7 @@ table.bill{width:100%;border-collapse:collapse;table-layout:fixed;border:2.5px s
 </head>
 <body>
 <div class="bar">
-    <button type="button" onclick="window.print()">{{ __('Print') }}</button>
-    <a href="{{ request()->fullUrlWithQuery(['pdf' => 1]) }}">PDF</a>
+    @include('partials.paper-bar')
     <a href="{{ route('sales.show', ['id' => $sale->id]) }}">{{ __('Back') }}</a>
     <a href="{{ route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']) }}">{{ __('Delivery note') }}</a>
 </div>

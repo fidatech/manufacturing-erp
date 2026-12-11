@@ -38,8 +38,7 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #111;padding:6p
     $grand = \App\Support\Num::add($remaining, $sale->previous_balance);
 @endphp
 <div class="bar">
-    <button type="button" onclick="window.print()">{{ __('Print') }}</button>
-    <a href="{{ request()->fullUrlWithQuery(['pdf' => 1]) }}">PDF</a>
+    @include('partials.paper-bar')
     <a href="{{ route('sales.show', ['id' => $sale->id]) }}">{{ __('Back') }}</a>
 </div>
 <div class="sheet" data-paper>
@@ -125,7 +124,9 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #111;padding:6p
     @php
         // the delivery note's boxes can be turned off (Company settings); the signature also by its maker
         $maker = \App\Models\User::maker($sale);
-        $signBox = \App\Models\User::signs($maker) && (! $delivery || paper_box('dn', 'signature'));
+        $signBox = $delivery
+            ? \App\Models\User::signsDelivery($maker) && paper_box('dn', 'signature')
+            : \App\Models\User::signs($maker);
         // on the delivery note, 'received by' goes with the signature: no signature / stamp, no 'received by' either
         $receivedBox = ! $delivery || ($signBox && paper_box('dn', 'received'));
     @endphp

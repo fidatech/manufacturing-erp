@@ -4,8 +4,9 @@
 {{-- the purchase / GRN paper: the maker's signature or stamp and the store keeper's 'received by', each switchable (Company settings) --}}
 @section('sign')
     @php
-        $signBox = \App\Models\User::signs($printMaker) && paper_box('grn', 'signature');
-        $receivedBox = paper_box('grn', 'received');
+        // the maker may leave both off their GRNs (their signature page)
+        $signBox = \App\Models\User::signsDelivery($printMaker) && paper_box('grn', 'signature');
+        $receivedBox = \App\Models\User::signsDelivery($printMaker) && paper_box('grn', 'received');
     @endphp
     @if ($signBox || $receivedBox)
         <div class="paper-sign">
