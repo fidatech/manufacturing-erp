@@ -16,6 +16,10 @@
     table.print-frame>thead>tr>td,table.print-frame>tfoot>tr>td,table.print-frame>tbody>tr>td{padding:0;border:0}
     .print-frame-band{height:{{ $margin }}mm}
     [data-paper]{zoom:1!important;width:auto!important;max-width:none!important}
+    /* printed, a paper is only as tall as what is on it: a printer or phone with its own paper size and margins
+       (iPhone, Letter paper) has less room than one A4 page, and a one-page-tall paper spilled on to an empty page */
+    [data-paper]{aspect-ratio:auto!important;min-height:0!important;height:auto!important}
+    .foot-note,.note{margin-top:18px!important}
 }
 </style>
 <script>
