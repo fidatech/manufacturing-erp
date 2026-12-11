@@ -616,8 +616,14 @@ if (button.getAttribute('aria-disabled') === 'true') return;
 var url = new URL(button.href, window.location.href);
 url.searchParams.set('print', '1');
 busy(button, true);
-var apple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-if (button.hasAttribute('data-print') && !apple) {
+if (button.hasAttribute('data-print') && phone) {
+busy(button, false);
+url.searchParams.delete('pdf');
+url.searchParams.set('autoprint', '1');
+window.location.href = url.toString();
+return;
+}
+if (button.hasAttribute('data-print')) {
 url.searchParams.delete('pdf');
 var printFrame = paperFrame(url.toString());
 printFrame.addEventListener('load', function () {

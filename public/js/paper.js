@@ -161,7 +161,16 @@
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startFit); else startFit();
 
-    if (apple && !inFrame) {
-        window.print = function () { window.erpDownloadPdf(document.querySelector('[data-paper-download]')); };
+    // opened with ?autoprint=1 (the Print button of a phone): the print window opens once the paper is ready;
+    // the Print button on top stays for when the phone wants a tap first
+    if (!inFrame && new URL(window.location.href).searchParams.get('autoprint') === '1') {
+        window.addEventListener('load', function () {
+            var u = new URL(window.location.href);
+            u.searchParams.delete('autoprint');
+            window.history.replaceState(null, '', u.toString());
+            (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
+                setTimeout(function () { window.print(); }, 300);
+            });
+        });
     }
 })();

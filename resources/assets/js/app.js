@@ -702,10 +702,15 @@
         url.searchParams.set('print', '1');
         busy(button, true);
 
-        // iPhone and iPad print every web page with its address and date on it: there Print makes the PDF file
-        // instead (downloaded as a real file, printed or shared from there with no address)
-        var apple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        if (button.hasAttribute('data-print') && !apple) {
+        // Print opens the print window. A phone cannot print a hidden frame: there the paper opens and prints itself.
+        if (button.hasAttribute('data-print') && phone) {
+            busy(button, false);
+            url.searchParams.delete('pdf');
+            url.searchParams.set('autoprint', '1');
+            window.location.href = url.toString();
+            return;
+        }
+        if (button.hasAttribute('data-print')) {
             url.searchParams.delete('pdf');
             var printFrame = paperFrame(url.toString());
             printFrame.addEventListener('load', function () {
