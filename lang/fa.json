@@ -1487,5 +1487,6 @@
     "Received by on delivery notes, quotations, orders and returns (only with the signature / stamp)": "«تسلیم شد» در تحویل‌نامه، نرخنامه، فرمایش و برگشتی (فقط با امضا / مهر)",
     "Sales bill": "بل فروش",
     "Paper": "کاغذ",
-    "The GRN always keeps its Received by box (it can be turned off only in Company settings).": "رسید اجناس (GRN) همیشه خانه «تسلیم شد» را دارد (فقط از تنظیمات شرکت خاموش می‌شود)."
+    "The GRN always keeps its Received by box (it can be turned off only in Company settings).": "رسید اجناس (GRN) همیشه خانه «تسلیم شد» را دارد (فقط از تنظیمات شرکت خاموش می‌شود).",
+    "Preparing…": "آماده می‌شود…"
 }

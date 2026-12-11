@@ -1487,5 +1487,6 @@
     "Received by on delivery notes, quotations, orders and returns (only with the signature / stamp)": "«ترلاسه کوونکی» د سپارلو پاڼو، نرخنامو، فرمایشونو او بېرته ستنېدو کې (یوازې له لاسلیک / مهر سره)",
     "Sales bill": "د پلور بل",
     "Paper": "پاڼه",
-    "The GRN always keeps its Received by box (it can be turned off only in Company settings).": "د توکو ترلاسه کولو پاڼه (GRN) تل د «ترلاسه کوونکی» خانه لري (یوازې د شرکت له تنظیماتو بندېږي)."
+    "The GRN always keeps its Received by box (it can be turned off only in Company settings).": "د توکو ترلاسه کولو پاڼه (GRN) تل د «ترلاسه کوونکی» خانه لري (یوازې د شرکت له تنظیماتو بندېږي).",
+    "Preparing…": "چمتو کېږي…"
 }

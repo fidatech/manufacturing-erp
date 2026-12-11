@@ -35,39 +35,97 @@
           .catch(function (err) { if (window.console) console.error(err); direct(); });
     };
 
-    var busy = false;
-    window.erpDownloadPdf = function (button) {
-        if (busy) return;
-        busy = true;
-        var label = button ? button.innerHTML : '';
-        if (button) { button.disabled = true; button.innerHTML = button.getAttribute('data-busy') || label; }
+    // ---- the PDF of this paper, made once in a hidden frame (?pdf=1) and kept for Download and Share ----
+    var made = null;   // Promise of { blob, name }
+    var madeNow = null;   // { blob, name } once ready
+    var makePdf = function () {
+        if (made) return made;
         var url = new URL(window.location.href);
         url.searchParams.set('pdf', '1');
-        var frame = document.createElement('iframe');
-        frame.setAttribute('aria-hidden', 'true');
-        frame.tabIndex = -1;
-        frame.style.cssText = 'position:fixed;left:-12000px;top:0;width:1000px;height:1400px;border:0;opacity:0;pointer-events:none';
-        var done = function () {
-            busy = false;
-            window.removeEventListener('message', got);
-            clearTimeout(timer);
-            if (button) { button.disabled = false; button.innerHTML = label; }
-            setTimeout(function () { frame.remove(); }, 500);
-        };
-        var got = function (m) {
-            if (m.origin !== window.location.origin || m.source !== frame.contentWindow || !m.data || !m.data.type) return;
-            if (m.data.type === 'erp-pdf' && m.data.blob) {
-                save(m.data.blob, m.data.name).then(done, done);
-            } else if (m.data.type === 'erp-pdf-failed') {
-                done();
-                window.location.href = url.toString();   // the paper makes its PDF on its own
-            }
-        };
-        var timer = setTimeout(function () { done(); window.location.href = url.toString(); }, 120000);
-        window.addEventListener('message', got);
-        frame.src = url.toString();
-        document.body.appendChild(frame);
+        made = new Promise(function (resolve, reject) {
+            var frame = document.createElement('iframe');
+            frame.setAttribute('aria-hidden', 'true');
+            frame.tabIndex = -1;
+            frame.style.cssText = 'position:fixed;left:-12000px;top:0;width:1000px;height:1400px;border:0;opacity:0;pointer-events:none';
+            var end = function () { window.removeEventListener('message', got); clearTimeout(timer); setTimeout(function () { frame.remove(); }, 500); };
+            var got = function (m) {
+                if (m.origin !== window.location.origin || m.source !== frame.contentWindow || !m.data || !m.data.type) return;
+                if (m.data.type === 'erp-pdf' && m.data.blob) {
+                    end();
+                    madeNow = { blob: m.data.blob, name: m.data.name || 'document.pdf' };
+                    resolve(madeNow);
+                } else if (m.data.type === 'erp-pdf-failed') {
+                    end();
+                    reject(new Error('failed'));
+                }
+            };
+            var timer = setTimeout(function () { end(); reject(new Error('slow')); }, 120000);
+            window.addEventListener('message', got);
+            frame.src = url.toString();
+            document.body.appendChild(frame);
+        });
+        made.catch(function () { made = null; });
+        return made;
     };
+    var pdfUrl = function () { var u = new URL(window.location.href); u.searchParams.set('pdf', '1'); return u.toString(); };
+
+    var working = function (button, on) {
+        if (!button) return;
+        if (on) {
+            if (!button.hasAttribute('data-label')) button.setAttribute('data-label', button.innerHTML);
+            button.disabled = true;
+            button.innerHTML = button.getAttribute('data-busy') || button.innerHTML;
+        } else {
+            button.disabled = false;
+            if (button.hasAttribute('data-label')) button.innerHTML = button.getAttribute('data-label');
+        }
+    };
+
+    window.erpDownloadPdf = function (button) {
+        if (button && button.disabled) return;
+        working(button, true);
+        makePdf().then(function (pdf) { return save(pdf.blob, pdf.name); })
+            .then(function () { working(button, false); }, function () { working(button, false); window.location.href = pdfUrl(); });
+    };
+
+    // ---- Share: the phone's own share menu with the PDF file itself (WhatsApp, Telegram, mail ...) ----
+    // The browser's share button shares the page's address; this one shares the file. The phone opens its
+    // share menu only straight after a tap, so the PDF is made beforehand (as soon as the paper opens).
+    var shareFile = function (pdf) {
+        var file = new File([pdf.blob], pdf.name, { type: 'application/pdf' });
+        return navigator.canShare && navigator.canShare({ files: [file] }) ? file : null;
+    };
+    window.erpSharePdf = function (button) {
+        if (madeNow) {
+            var file = shareFile(madeNow);
+            if (!file) { save(madeNow.blob, madeNow.name); return; }   // this browser cannot share files: download it
+            navigator.share({ files: [file] }).catch(function (err) {
+                if (err && err.name !== 'AbortError') save(madeNow.blob, madeNow.name);
+            });
+            return;
+        }
+        // not ready yet: make it, then the next tap shares it
+        working(button, true);
+        makePdf().then(function () {
+            working(button, false);
+            if (button) {
+                button.classList.add('is-ready');
+                var ready = button.getAttribute('data-ready');
+                if (ready) button.querySelector('span').textContent = ready;
+            }
+        }, function () { working(button, false); window.location.href = pdfUrl(); });
+    };
+
+    var startShare = function () {
+        var button = document.querySelector('[data-paper-share]');
+        if (!button || inFrame) return;
+        var canFiles = !!(navigator.share && navigator.canShare && window.File) &&
+            (function () { try { return navigator.canShare({ files: [new File(['%PDF-'], 'x.pdf', { type: 'application/pdf' })] }); } catch (e) { return false; } })();
+        if (!canFiles) return;   // no file sharing here: Download is the way
+        button.hidden = false;
+        if (phone) makePdf().catch(function () { /* made on the tap instead */ });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startShare); else startShare();
 
     window.erpBack = function () {
         if (window.history.length > 1 && document.referrer && new URL(document.referrer).origin === window.location.origin) {
