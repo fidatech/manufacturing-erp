@@ -33,6 +33,7 @@
             </div>
             <noscript><button type="submit" class="btn btn-sm btn-primary">{{ __('Save') }}</button></noscript>
         </form>
+        <div class="form-text">{{ __('The GRN always keeps its Received by box (it can be turned off only in Company settings).') }}</div>
     </div>
 </div>
 

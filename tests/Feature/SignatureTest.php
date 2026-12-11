@@ -125,7 +125,7 @@ class SignatureTest extends TestCase
         $this->get(route('sales.print', ['id' => $sale->id]))->assertSee('امضا / مهر');   // the bill keeps it
         $grnMaker = User::find($grn->created_by);
         $grnMaker->forceFill(['signature_on_delivery' => false])->save();
-        $this->get(route('purchases.show', ['id' => $grn->id, 'print' => 1]))->assertDontSee('Received by')->assertDontSee('Signature / Stamp');
+        $this->get(route('purchases.show', ['id' => $grn->id, 'print' => 1]))->assertSee('Received by')->assertDontSee('Signature / Stamp');   // the GRN keeps 'received by'
         $grnMaker->forceFill(['signature_on_delivery' => true])->save();
         $this->post(route('users.signature.toggle', ['id' => $maker->id]), ['signature_on_delivery' => 1]);
         $this->get(route('sales.print', ['id' => $sale->id, 'paper' => 'delivery']))->assertSee('Received by')->assertSee('Signature / Stamp');

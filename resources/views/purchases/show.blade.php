@@ -6,7 +6,8 @@
     @php
         // the maker may leave both off their GRNs (their signature page)
         $signBox = \App\Models\User::signsDelivery($printMaker) && paper_box('grn', 'signature');
-        $receivedBox = \App\Models\User::signsDelivery($printMaker) && paper_box('grn', 'received');
+        // the store keeper signs for the goods on every GRN: only its own Company setting turns it off
+        $receivedBox = paper_box('grn', 'received');
     @endphp
     @if ($signBox || $receivedBox)
         <div class="paper-sign">
